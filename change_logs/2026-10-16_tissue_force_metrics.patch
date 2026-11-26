@@ -1,0 +1,186 @@
+diff --git a/conf/experiments/bimanual_tissue_manipulation/workspace_config/vector.yaml b/conf/experiments/bimanual_tissue_manipulation/workspace_config/vector.yaml
+index ed14afc..19deb69 100644
+--- a/conf/experiments/bimanual_tissue_manipulation/workspace_config/vector.yaml
++++ b/conf/experiments/bimanual_tissue_manipulation/workspace_config/vector.yaml
+@@ -8,6 +8,7 @@ num_parallel_envs: 15 # TODO: based on cluster
+ shared_memory: False
+ async_vector_env: True
+ show_images: False
++tissue_force_threshold: null # if set, also log tissue_force_violation_rate (fraction of steps with force above this value)
+ 
+ num_upload_successful_videos: 10
+ num_upload_failed_videos: 10
+diff --git a/conf/experiments/grasp_lift_touch/workspace_config/vector.yaml b/conf/experiments/grasp_lift_touch/workspace_config/vector.yaml
+index 037cef4..7e1be01 100644
+--- a/conf/experiments/grasp_lift_touch/workspace_config/vector.yaml
++++ b/conf/experiments/grasp_lift_touch/workspace_config/vector.yaml
+@@ -8,6 +8,7 @@ num_parallel_envs: 15
+ shared_memory: False
+ async_vector_env: True
+ show_images: False
++tissue_force_threshold: null # if set, also log tissue_force_violation_rate (fraction of steps with force above this value)
+ 
+ num_upload_successful_videos: 10
+ num_upload_failed_videos: 10
+diff --git a/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/bimanual_tissue_manipulation_vector_workspace.py b/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/bimanual_tissue_manipulation_vector_workspace.py
+index 70b0a39..6c21492 100644
+--- a/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/bimanual_tissue_manipulation_vector_workspace.py
++++ b/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/bimanual_tissue_manipulation_vector_workspace.py
+@@ -27,6 +27,7 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
+         show_images: bool = False,
+         val_trajectory_dir: Optional[str] = None,
+         annotate_videos: bool = True,
++        tissue_force_threshold: Optional[float] = None,
+     ):
+         super().__init__(
+             env_config=env_config,
+@@ -46,6 +47,9 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
+         # Discount factor for calculating return values from step rewards
+         self.gamma = 1.0
+ 
++        # If set, we additionally log the fraction of time steps where the force on the tissue exceeds this value
++        self.tissue_force_threshold = tissue_force_threshold
++
+         # If we pass a dir that contains a list of trajectories, we will use the target positions from these trajectories to test the agent
+         self.val_trajectory_dir = val_trajectory_dir
+         if self.val_trajectory_dir is not None:
+@@ -98,6 +102,7 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
+                     self.hook_values["episode_lengths"][trajectory_index] += 1
+                     self.hook_values["tissue_accelerations"][trajectory_index, time_step] = caller_locals["env_info"]["tissue_acceleration"][env_index]
+                     self.hook_values["tool_accelerations"][trajectory_index, time_step] = caller_locals["env_info"]["tool_acceleration"][env_index]
++                    self.hook_values["tissue_forces"][trajectory_index, time_step] = caller_locals["env_info"]["force_on_tissue"][env_index]
+ 
+                     self.hook_values["tool_positions"][trajectory_index, time_step] = caller_locals["env_info"]["tool_positions"][env_index]
+ 
+@@ -153,6 +158,7 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
+             "min_right_distance_per_episode": np.ones(num_trajectories) * np.inf,
+             "episode_is_successful": np.zeros(num_trajectories),
+             "tissue_accelerations": np.nan * np.ones((num_trajectories, self.time_limit)),
++            "tissue_forces": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "tool_accelerations": np.nan * np.ones((num_trajectories, self.time_limit, 4)),
+             "tool_positions": np.nan * np.ones((num_trajectories, self.time_limit, 6)),
+             "reward": np.nan * np.ones((num_trajectories, self.time_limit)),
+@@ -182,6 +188,15 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
+         result_dict["min_tissue_jerk"] = np.nanmin(tissue_jerk)
+         result_dict["max_tissue_jerk"] = np.nanmax(tissue_jerk)
+ 
++        tissue_forces = self.hook_values["tissue_forces"]
++        result_dict["mean_tissue_force"] = np.nanmean(tissue_forces)
++        result_dict["min_tissue_force"] = np.nanmin(tissue_forces)
++        result_dict["max_tissue_force"] = np.nanmax(tissue_forces)
++        result_dict["mean_peak_tissue_force"] = np.nanmean(np.nanmax(tissue_forces, axis=-1))
++        if self.tissue_force_threshold is not None:
++            valid_steps = ~np.isnan(tissue_forces)
++            result_dict["tissue_force_violation_rate"] = np.sum(tissue_forces[valid_steps] > self.tissue_force_threshold) / np.sum(valid_steps)
++
+         tool_acceleration = np.linalg.norm(self.hook_values["tool_accelerations"], axis=-1)
+         result_dict["mean_tool_acceleration"] = np.nanmean(tool_acceleration)
+         result_dict["min_tool_acceleration"] = np.nanmin(tool_acceleration)
+@@ -249,7 +264,7 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
+         return result_dict
+ 
+     def get_result_dict_keys(self) -> List[str]:
+-        return super().get_result_dict_keys() + [
++        keys = super().get_result_dict_keys() + [
+             "mean_final_distance",
+             "mean_min_distance",
+             "mean_final_left_distance",
+@@ -272,6 +287,10 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
+             "mean_tissue_jerk",
+             "min_tissue_jerk",
+             "max_tissue_jerk",
++            "mean_tissue_force",
++            "min_tissue_force",
++            "max_tissue_force",
++            "mean_peak_tissue_force",
+             "mean_tool_path_length",
+             "min_tool_path_length",
+             "max_tool_path_length",
+@@ -279,3 +298,6 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
+             "min_return",
+             "max_return",
+         ]
++        if self.tissue_force_threshold is not None:
++            keys.append("tissue_force_violation_rate")
++        return keys
+diff --git a/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py b/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py
+index 1cf7d7a..5014568 100644
+--- a/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py
++++ b/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py
+@@ -20,6 +20,7 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+         show_images: bool = False,
+         seed: Optional[int] = None,
+         annotate_videos: bool = True,
++        tissue_force_threshold: Optional[float] = None,
+     ):
+         super().__init__(
+             env_config=env_config,
+@@ -40,6 +41,9 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+         # Discount factor for calculating return values from step rewards
+         self.gamma = 1.0
+ 
++        # If set, we additionally log the fraction of time steps where the force on the gallbladder exceeds this value
++        self.tissue_force_threshold = tissue_force_threshold
++
+     def reset_env(self, caller_locals: Dict) -> np.ndarray:
+         # We initialize this list with None because we might have fewer trajectories left than we have parallel envs
+         seeds = [None] * self.num_parallel_envs
+@@ -69,6 +73,7 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+                     self.hook_values["episode_lengths"][trajectory_index] += 1
+                     self.hook_values["tissue_accelerations"][trajectory_index, time_step] = info["tissue_acceleration"][env_index]
+                     self.hook_values["tool_accelerations"][trajectory_index, time_step] = info["tool_acceleration"][env_index]
++                    self.hook_values["tissue_forces"][trajectory_index, time_step] = info["dynamic_force_on_gallbladder"][env_index]
+                     self.hook_values["collisions"][trajectory_index, time_step] = info["collision_cauter_gripper"][env_index] + info["collision_cauter_gallbladder"][env_index] + info["collision_cauter_liver"][env_index] + info["collision_gripper_liver"][env_index]
+                     self.hook_values["tool_positions"][trajectory_index, time_step] = caller_locals["env_info"]["tool_positions"][env_index]
+ 
+@@ -95,6 +100,7 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+             "episode_lengths": np.zeros(num_trajectories),
+             "final_phase": np.zeros(num_trajectories),
+             "tissue_accelerations": np.nan * np.ones((num_trajectories, self.time_limit)),
++            "tissue_forces": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "tool_accelerations": np.nan * np.ones((num_trajectories, self.time_limit, 9)),
+             "collisions": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "tool_positions": np.nan * np.ones((num_trajectories, self.time_limit, 6)),
+@@ -123,6 +129,15 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+         result_dict["min_tissue_jerk"] = np.nanmin(tissue_jerk)
+         result_dict["max_tissue_jerk"] = np.nanmax(tissue_jerk)
+ 
++        tissue_forces = self.hook_values["tissue_forces"]
++        result_dict["mean_tissue_force"] = np.nanmean(tissue_forces)
++        result_dict["min_tissue_force"] = np.nanmin(tissue_forces)
++        result_dict["max_tissue_force"] = np.nanmax(tissue_forces)
++        result_dict["mean_peak_tissue_force"] = np.nanmean(np.nanmax(tissue_forces, axis=-1))
++        if self.tissue_force_threshold is not None:
++            valid_steps = ~np.isnan(tissue_forces)
++            result_dict["tissue_force_violation_rate"] = np.sum(tissue_forces[valid_steps] > self.tissue_force_threshold) / np.sum(valid_steps)
++
+         tool_acceleration = np.linalg.norm(self.hook_values["tool_accelerations"], axis=-1)
+         result_dict["mean_tool_acceleration"] = np.nanmean(tool_acceleration)
+         result_dict["min_tool_acceleration"] = np.nanmin(tool_acceleration)
+@@ -159,7 +174,7 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+         return result_dict
+ 
+     def get_result_dict_keys(self) -> List[str]:
+-        return super().get_result_dict_keys() + [
++        keys = super().get_result_dict_keys() + [
+             "mean_episode_length",
+             "min_episode_length",
+             "max_episode_length",
+@@ -181,6 +196,10 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+             "mean_tissue_jerk",
+             "min_tissue_jerk",
+             "max_tissue_jerk",
++            "mean_tissue_force",
++            "min_tissue_force",
++            "max_tissue_force",
++            "mean_peak_tissue_force",
+             "mean_tool_jerk",
+             "min_tool_jerk",
+             "max_tool_jerk",
+@@ -191,3 +210,6 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+             "min_return",
+             "max_return",
+         ]
++        if self.tissue_force_threshold is not None:
++            keys.append("tissue_force_violation_rate")
++        return keys

@@ -1,0 +1,83 @@
+diff -ruN a/movement_primitive_diffusion/workspaces/grasp_lift_touch/compat_layer.py b/movement_primitive_diffusion/workspaces/grasp_lift_touch/compat_layer.py
+--- a/movement_primitive_diffusion/workspaces/grasp_lift_touch/compat_layer.py	2026-11-03 21:24:48.605929957 -0500
++++ b/movement_primitive_diffusion/workspaces/grasp_lift_touch/compat_layer.py	2026-11-03 21:24:48.617930026 -0500
+@@ -27,6 +27,9 @@
+         calculate_accelerations: bool = True,
+         young_modulus_per_env: Optional[List[float]] = None,
+         record_trajectory: bool = False,
++        observed_young_modulus_scale: float = 1.0,
++        observed_young_modulus_value: Optional[float] = None,
++        observed_young_modulus_reveal_phase: Optional[int] = None,
+         *args,
+         **kwargs,
+     ):
+@@ -55,6 +58,16 @@
+         self.recorded_trajectory = defaultdict(list)
+         self.recording_active = False
+ 
++        # What the policy observes as log_young_modulus, to test how sensitive a stiffness-conditioned policy is to a
++        # wrong value. Default: the true E. observed_young_modulus_value replaces it with a fixed value. With
++        # observed_young_modulus_reveal_phase, the fixed value is observed until that phase is first reached, then the
++        # true E (times observed_young_modulus_scale) for the rest of the episode.
++        if observed_young_modulus_reveal_phase is not None and observed_young_modulus_value is None:
++            raise ValueError("observed_young_modulus_reveal_phase needs observed_young_modulus_value as the value observed before it.")
++        self.observed_young_modulus_scale = observed_young_modulus_scale
++        self.observed_young_modulus_value = observed_young_modulus_value
++        self.observed_young_modulus_reveal_phase = observed_young_modulus_reveal_phase
++        self.young_modulus_revealed = False
+ 
+         self.previous_pos = None
+         self.time_step_counter = 0
+@@ -165,8 +178,8 @@
+ 
+         self.observation_buffer["time"].append(np.array([self.time_step_counter * self.dt], dtype=np.float32))
+ 
+-        # Ground-truth stiffness of this env, for policies conditioned on it (see scripts/build_conditioned_dataset.py)
+-        self.observation_buffer["log_young_modulus"].append(np.array([np.log(self.create_scene_kwargs.get("gallbladder_young_modulus", 1500.0))], dtype=np.float32))
++        # Stiffness of this env, for policies conditioned on it (see scripts/build_conditioned_dataset.py)
++        self.observation_buffer["log_young_modulus"].append(np.array([np.log(self.observed_young_modulus)], dtype=np.float32))
+ 
+         if self.with_rgb_images:
+             original_image = self._update_rgb_buffer()
+@@ -177,6 +190,17 @@
+             ]
+             self.observation_buffer["rgb"].append(np.moveaxis(cropped_image, -1, 0).astype(np.float32) / 255.0)
+ 
++    @property
++    def observed_young_modulus(self) -> float:
++        """The E the policy observes: the true E unless overridden by the observed_young_modulus_* arguments."""
++        true_young_modulus = self.create_scene_kwargs.get("gallbladder_young_modulus", 1500.0)
++        if self.observed_young_modulus_reveal_phase is not None and self.active_phase.value >= self.observed_young_modulus_reveal_phase:
++            # Stays revealed for the rest of the episode, also if the phase falls back after a lost grasp
++            self.young_modulus_revealed = True
++        if self.observed_young_modulus_value is not None and not self.young_modulus_revealed:
++            return self.observed_young_modulus_value
++        return true_young_modulus * self.observed_young_modulus_scale
++
+     def get_observation_dict(self) -> Dict[str, np.ndarray]:
+         observation_dict = deque_to_array(self.observation_buffer)
+ 
+@@ -289,6 +313,7 @@
+ 
+     def reset(self, *args, **kwargs):
+         self.time_step_counter = 0
++        self.young_modulus_revealed = False
+         reset_results = super().reset(*args, **kwargs)
+ 
+         # Fill observation buffer with initial values
+diff --git a/scripts/plot_model_comparison.py b/scripts/plot_model_comparison.py
+--- a/scripts/plot_model_comparison.py
++++ b/scripts/plot_model_comparison.py
+@@ -22,9 +22,9 @@
+ from pathlib import Path
+ 
+ # Categorical slots 1-4 of the dataviz reference palette, in fixed order, plus a marker and line style per model
+-COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]
+-MARKERS = ["o", "s", "^", "D"]
+-LINESTYLES = ["-", "--", "-.", ":"]
++COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#8f5bd6"]
++MARKERS = ["o", "s", "^", "D", "v"]
++LINESTYLES = ["-", "--", "-.", ":", (0, (5, 1, 1, 1))]
+ METRIC_TITLES = {
+     "peak_tissue_force": "Peak tissue force per episode (sim units)",
+     "mean_tissue_force": "Mean tissue force per episode (sim units)",

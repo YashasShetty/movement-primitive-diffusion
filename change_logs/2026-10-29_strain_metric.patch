@@ -1,0 +1,258 @@
+diff --git a/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py b/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py
+index 6d9e895..8163050 100644
+--- a/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py
++++ b/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py
+@@ -78,6 +78,8 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+                     self.hook_values["tool_accelerations"][trajectory_index, time_step] = info["tool_acceleration"][env_index]
+                     self.hook_values["tissue_forces"][trajectory_index, time_step] = info["dynamic_force_on_gallbladder"][env_index]
+                     self.hook_values["gallbladder_displacements"][trajectory_index, time_step] = info["gallbladder_max_displacement"][env_index]
++                    self.hook_values["gallbladder_max_strains"][trajectory_index, time_step] = info["gallbladder_max_strain"][env_index]
++                    self.hook_values["gallbladder_p99_strains"][trajectory_index, time_step] = info["gallbladder_p99_strain"][env_index]
+                     self.hook_values["collisions"][trajectory_index, time_step] = info["collision_cauter_gripper"][env_index] + info["collision_cauter_gallbladder"][env_index] + info["collision_cauter_liver"][env_index] + info["collision_gripper_liver"][env_index]
+                     self.hook_values["tool_positions"][trajectory_index, time_step] = caller_locals["env_info"]["tool_positions"][env_index]
+ 
+@@ -108,6 +110,8 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+             "tissue_accelerations": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "tissue_forces": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "gallbladder_displacements": np.nan * np.ones((num_trajectories, self.time_limit)),
++            "gallbladder_max_strains": np.nan * np.ones((num_trajectories, self.time_limit)),
++            "gallbladder_p99_strains": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "tool_accelerations": np.nan * np.ones((num_trajectories, self.time_limit, 9)),
+             "collisions": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "tool_positions": np.nan * np.ones((num_trajectories, self.time_limit, 6)),
+@@ -150,6 +154,12 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+         result_dict["max_gallbladder_displacement"] = np.nanmax(gallbladder_displacements)
+         result_dict["mean_peak_gallbladder_displacement"] = np.nanmean(np.nanmax(gallbladder_displacements, axis=-1))
+ 
++        gallbladder_max_strains = self.hook_values["gallbladder_max_strains"]
++        gallbladder_p99_strains = self.hook_values["gallbladder_p99_strains"]
++        result_dict["max_gallbladder_strain"] = np.nanmax(gallbladder_max_strains)
++        result_dict["mean_peak_gallbladder_strain"] = np.nanmean(np.nanmax(gallbladder_max_strains, axis=-1))
++        result_dict["mean_peak_gallbladder_p99_strain"] = np.nanmean(np.nanmax(gallbladder_p99_strains, axis=-1))
++
+         tool_acceleration = np.linalg.norm(self.hook_values["tool_accelerations"], axis=-1)
+         result_dict["mean_tool_acceleration"] = np.nanmean(tool_acceleration)
+         result_dict["min_tool_acceleration"] = np.nanmin(tool_acceleration)
+@@ -190,8 +200,11 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+             "peak_tissue_force": np.nanmax(tissue_forces, axis=-1),
+             "mean_tissue_force": np.nanmean(tissue_forces, axis=-1),
+             "peak_gallbladder_displacement": np.nanmax(gallbladder_displacements, axis=-1),
++            "peak_gallbladder_strain": np.nanmax(gallbladder_max_strains, axis=-1),
++            "peak_gallbladder_p99_strain": np.nanmax(gallbladder_p99_strains, axis=-1),
+             "mean_tool_jerk": np.nanmean(tool_jerk, axis=-1),
+             "tissue_forces": tissue_forces.copy(),
++            "gallbladder_strains": gallbladder_max_strains.copy(),
+         }
+ 
+         return result_dict
+@@ -226,6 +239,9 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+             "mean_gallbladder_displacement",
+             "max_gallbladder_displacement",
+             "mean_peak_gallbladder_displacement",
++            "max_gallbladder_strain",
++            "mean_peak_gallbladder_strain",
++            "mean_peak_gallbladder_p99_strain",
+             "mean_tool_jerk",
+             "min_tool_jerk",
+             "max_tool_jerk",
+diff --git a/scripts/stiffness_sweep.py b/scripts/stiffness_sweep.py
+index a618d2f..f8b88d8 100644
+--- a/scripts/stiffness_sweep.py
++++ b/scripts/stiffness_sweep.py
+@@ -22,6 +22,7 @@ def main(cfg: DictConfig) -> None:
+         summary.csv: one row per (young_modulus, seed) with the scalar results of workspace.test_agent.
+         episodes.csv: one row per episode with success, peak force, peak displacement, etc.
+         tissue_forces.npz: the force on the gallbladder at every step of every episode (NaN after the episode ended).
++        gallbladder_strains.npz: the largest edge strain of the gallbladder at every step of every episode (NaN after the episode ended).
+     """
+     output_dir = Path(hydra.core.hydra_config.HydraConfig.get().runtime.output_dir)
+ 
+@@ -47,6 +48,7 @@ def main(cfg: DictConfig) -> None:
+     summary_rows = []
+     episode_rows = []
+     tissue_forces = {}
++    gallbladder_strains = {}
+ 
+     for young_modulus in cfg.young_moduli:
+         for seed in cfg.seeds:
+@@ -64,7 +66,7 @@ def main(cfg: DictConfig) -> None:
+             episode_metrics = workspace.episode_metrics
+             workspace.close()
+ 
+-            log.info(f"{young_modulus=} {seed=} success_rate={results['success_rate']:.3f} mean_peak_tissue_force={results['mean_peak_tissue_force']:.3f} mean_peak_gallbladder_displacement={results['mean_peak_gallbladder_displacement']:.3f}")
++            log.info(f"{young_modulus=} {seed=} success_rate={results['success_rate']:.3f} mean_peak_tissue_force={results['mean_peak_tissue_force']:.3f} mean_peak_gallbladder_strain={results['mean_peak_gallbladder_strain']:.4f}")
+ 
+             summary_rows.append({"young_modulus": young_modulus, "seed": seed, **{key: float(value) for key, value in results.items()}})
+             for episode_index in range(cfg.num_trajectories):
+@@ -74,11 +76,13 @@ def main(cfg: DictConfig) -> None:
+                         row[key] = float(values[episode_index])
+                 episode_rows.append(row)
+             tissue_forces[f"E{young_modulus}_seed{seed}"] = episode_metrics["tissue_forces"]
++            gallbladder_strains[f"E{young_modulus}_seed{seed}"] = episode_metrics["gallbladder_strains"]
+ 
+             # Write after every evaluation, so a crash keeps the results so far
+             write_csv(output_dir / "summary.csv", summary_rows)
+             write_csv(output_dir / "episodes.csv", episode_rows)
+             np.savez_compressed(output_dir / "tissue_forces.npz", **tissue_forces)
++            np.savez_compressed(output_dir / "gallbladder_strains.npz", **gallbladder_strains)
+ 
+     log.info(f"Results written to {output_dir}")
+ 
+diff --git a/scripts/plot_stiffness_sweep.py b/scripts/plot_stiffness_sweep.py
+index 4d5b885..93a06b6 100644
+--- a/scripts/plot_stiffness_sweep.py
++++ b/scripts/plot_stiffness_sweep.py
+@@ -6,6 +6,9 @@ Usage:
+ 
+ If --threshold is not given, it is set to the 95th percentile of the per-episode peak force at the training stiffness
+ (--reference-young-modulus, default 1500), i.e. a force the policy only exceeds in 5% of episodes on its own tissue.
++--strain-threshold works the same way for the per-episode peak p99 edge strain.
++
++Sweeps run before the strain metric was added (no peak_gallbladder_p99_strain column) only get plots 1-5.
+ """
+ 
+ import argparse
+@@ -124,6 +127,7 @@ def main():
+     parser.add_argument("--out-dir", required=True)
+     parser.add_argument("--reference-young-modulus", type=float, default=1500.0)
+     parser.add_argument("--threshold", type=float, default=None)
++    parser.add_argument("--strain-threshold", type=float, default=None)
+     args = parser.parse_args()
+ 
+     out_dir = Path(args.out_dir)
+@@ -241,8 +245,84 @@ def main():
+     fig.savefig(out_dir / "5_threshold_crossings.png")
+     plt.close(fig)
+ 
++    has_strain = "peak_gallbladder_p99_strain" in episodes[0]
++    if has_strain:
++        peak_strains = per_young_modulus(episodes, "peak_gallbladder_p99_strain")
++        strain_threshold = args.strain_threshold if args.strain_threshold is not None else float(np.percentile(peak_strains[reference], 95))
++
++        # 6. Peak strain, and E * strain (a stress estimate) relative to 1×
++        fig, (ax_strain, ax_stress) = plt.subplots(1, 2, figsize=(11, 4))
++        strain_per_seed = per_seed(episodes, "peak_gallbladder_p99_strain")
++        max_strain_per_seed = per_seed(episodes, "peak_gallbladder_strain")
++        x, y, _ = seed_line(ax_strain, strain_per_seed, SERIES_1, label="99th percentile over edges")
++        label_points(ax_strain, x, y, lambda v: f"{v:.2f}")
++        seed_line(ax_strain, max_strain_per_seed, SERIES_2, label="Most stretched edge")
++        format_x_axis(ax_strain, young_moduli, reference)
++        ax_strain.set_ylim(bottom=0)
++        ax_strain.set_ylabel("Peak edge strain (Δlength / length)")
++        ax_strain.set_title("Peak gallbladder strain (mean of per-episode peak)")
++        ax_strain.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2)
++
++        reference_strain = np.mean(strain_per_seed[reference])
++        stress = {young_modulus: [value * young_modulus / reference / reference_strain for value in values] for young_modulus, values in strain_per_seed.items()}
++        x, y, _ = seed_line(ax_stress, stress, SERIES_1, label="E × peak p99 strain")
++        label_points(ax_stress, x, y, lambda v: f"{v:.2f}")
++        ax_stress.plot(e_range, e_range / reference, color=SERIES_2, linewidth=2, linestyle="--", label="If strain were the same as at 1×")
++        format_x_axis(ax_stress, young_moduli, reference)
++        plain_log_y(ax_stress)
++        ax_stress.set_ylabel("E × strain, relative to 1× (log)")
++        ax_stress.set_title("Stress estimate (linear elastic, Poisson ratio 0)")
++        ax_stress.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2)
++        fig.savefig(out_dir / "6_peak_strain.png")
++        plt.close(fig)
++
++        # 7. Distribution of per-episode peak strain, split by success, and episodes crossing the strain threshold
++        strain_by_success = {outcome: defaultdict(list) for outcome in (1.0, 0.0)}
++        for episode in episodes:
++            strain_by_success[episode["successful"]][episode["young_modulus"]].append(episode["peak_gallbladder_p99_strain"])
++        strain_crossing = per_seed(episodes, "peak_gallbladder_p99_strain", reduce=lambda peaks: np.mean(peaks > strain_threshold))
++
++        fig, (ax_dist, ax_cross) = plt.subplots(1, 2, figsize=(12, 4.2), gridspec_kw={"width_ratios": [1.4, 1]})
++        positions = np.arange(len(young_moduli))
++        for offset, outcome, color, label in ((-0.18, 1.0, SERIES_1, "successful"), (0.18, 0.0, SERIES_2, "failed")):
++            values = [np.array(strain_by_success[outcome][e]) for e in young_moduli]
++            has_values = [len(value) > 0 for value in values]
++            ax_dist.boxplot(
++                [value for value, keep in zip(values, has_values) if keep],
++                positions=positions[has_values] + offset,
++                widths=0.28,
++                showfliers=True,
++                patch_artist=True,
++                boxprops={"facecolor": SURFACE, "edgecolor": color, "linewidth": 1.5},
++                medianprops={"color": color, "linewidth": 2},
++                whiskerprops={"color": color, "linewidth": 1.5},
++                capprops={"color": color, "linewidth": 1.5},
++                flierprops={"marker": "o", "markersize": 3, "markerfacecolor": color, "markeredgecolor": SURFACE},
++            )
++            ax_dist.plot([], [], color=color, linewidth=6, label=f"{label} episodes")
++        ax_dist.axhline(strain_threshold, color=MUTED, linewidth=1.5, linestyle="--")
++        ax_dist.annotate(f"strain threshold {strain_threshold:.2f}", (1.0, strain_threshold), xycoords=("axes fraction", "data"), xytext=(0, 4), textcoords="offset points", ha="right", va="bottom", color=TEXT_SECONDARY, fontsize=9)
++        ax_dist.set_xticks(positions)
++        ax_dist.set_xticklabels([f"{e:g}\n({e / reference:g}×)" for e in young_moduli])
++        ax_dist.set_xlabel("Gallbladder Young's modulus E (multiple of training value)")
++        ax_dist.set_ylabel("Per-episode peak p99 edge strain")
++        ax_dist.set_title("Distribution of per-episode peak strain")
++        ax_dist.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2)
++
++        x, y, _ = seed_line(ax_cross, strain_crossing, SERIES_1, scale=100)
++        label_points(ax_cross, x, y, lambda v: f"{v:.0f}%")
++        format_x_axis(ax_cross, young_moduli, reference)
++        ax_cross.set_xlabel("Young's modulus E (multiple of training value)")
++        ax_cross.set_ylim(bottom=0)
++        ax_cross.set_ylabel("Episodes crossing the threshold (%)")
++        ax_cross.set_title(f"Episodes with peak strain > {strain_threshold:.2f}")
++        fig.savefig(out_dir / "7_strain_distribution.png")
++        plt.close(fig)
++
+     # Table of all numbers behind the plots
+     summary = {"threshold": threshold, "per_young_modulus": {}}
++    if has_strain:
++        summary["strain_threshold"] = strain_threshold
+     success = per_seed(episodes, "successful")
+     mean_force = per_seed(episodes, "mean_tissue_force")
+     displacement = per_seed(episodes, "peak_gallbladder_displacement")
+@@ -265,6 +345,19 @@ def main():
+             "mean_episode_length": float(np.mean(episode_length[e])),
+             "mean_tool_jerk": float(np.mean(jerk[e])),
+         }
++        if has_strain:
++            summary["per_young_modulus"][f"{e:g}"].update(
++                {
++                    "mean_peak_p99_strain": float(np.mean(strain_per_seed[e])),
++                    "median_peak_p99_strain": float(np.median(peak_strains[e])),
++                    "p95_peak_p99_strain": float(np.percentile(peak_strains[e], 95)),
++                    "mean_peak_max_strain": float(np.mean(max_strain_per_seed[e])),
++                    "stress_estimate_relative_to_1x": float(np.mean(stress[e])),
++                    "strain_episode_crossing_rate": float(np.mean(strain_crossing[e])),
++                    "mean_peak_p99_strain_successful": float(np.mean(strain_by_success[1.0][e])) if strain_by_success[1.0][e] else None,
++                    "mean_peak_p99_strain_failed": float(np.mean(strain_by_success[0.0][e])) if strain_by_success[0.0][e] else None,
++                }
++            )
+     with open(out_dir / "summary.json", "w") as file:
+         json.dump(summary, file, indent=2)
+     print(json.dumps(summary, indent=2))
+diff --git a/scripts/plot_stiffness_sweep_episodes.py b/scripts/plot_stiffness_sweep_episodes.py
+index 8299523..8fc7fb5 100644
+--- a/scripts/plot_stiffness_sweep_episodes.py
++++ b/scripts/plot_stiffness_sweep_episodes.py
+@@ -1,6 +1,7 @@
+ """Per-episode plots for the gallbladder stiffness sweep (scripts/stiffness_sweep.py).
+ 
+-One figure per Young's modulus, with three panels over the episode number: peak force, mean force, and success.
++One figure per Young's modulus, with panels over the episode number: peak force, mean force, peak strain (only for
++sweeps that recorded it, i.e. with a peak_gallbladder_p99_strain column), and success.
+ The seeds are placed one after another on the x-axis (seed 1 = episodes 0-49, seed 2 = 50-99, ...), each in its own
+ color, with consecutive episodes connected by lines. Successful episodes are dots, failed episodes are crosses.
+ 
+@@ -135,9 +136,14 @@ def main():
+ 
+     for young_modulus, seeds in load(args.result_dirs).items():
+         placed = sequential_episodes(seeds)
+-        fig, (ax_peak, ax_mean, ax_success) = plt.subplots(3, 1, figsize=(14, 8.5), sharex=True, gridspec_kw={"height_ratios": [3, 3, 1.1]})
+-        force_panel(ax_peak, seeds, placed, "peak_tissue_force", "Peak force (sim units)", "Peak force on the gallbladder per episode (dashed: mean per seed)")
+-        force_panel(ax_mean, seeds, placed, "mean_tissue_force", "Mean force (sim units)", "Mean force on the gallbladder per episode (dashed: mean per seed)")
++        has_strain = "peak_gallbladder_p99_strain" in next(iter(seeds.values()))
++        height_ratios = [3, 3, 3, 1.1] if has_strain else [3, 3, 1.1]
++        fig, axes = plt.subplots(len(height_ratios), 1, figsize=(14, 11.5 if has_strain else 8.5), sharex=True, gridspec_kw={"height_ratios": height_ratios})
++        force_panel(axes[0], seeds, placed, "peak_tissue_force", "Peak force (sim units)", "Peak force on the gallbladder per episode (dashed: mean per seed)")
++        force_panel(axes[1], seeds, placed, "mean_tissue_force", "Mean force (sim units)", "Mean force on the gallbladder per episode (dashed: mean per seed)")
++        if has_strain:
++            force_panel(axes[2], seeds, placed, "peak_gallbladder_p99_strain", "Peak p99 edge strain", "Peak strain of the gallbladder per episode, 99th percentile over edges (dashed: mean per seed)")
++        ax_success = axes[-1]
+         success_panel(ax_success, seeds, placed)
+ 
+         num_episodes = max(end for _, _, end in placed.values())

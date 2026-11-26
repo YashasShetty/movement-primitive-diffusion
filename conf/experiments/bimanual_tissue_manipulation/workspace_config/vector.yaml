@@ -8,6 +8,7 @@ num_parallel_envs: 15 # TODO: based on cluster
 shared_memory: False
 async_vector_env: True
 show_images: False
+tissue_force_threshold: null # if set, also log tissue_force_violation_rate (fraction of steps with force above this value)
 
 num_upload_successful_videos: 10
 num_upload_failed_videos: 10

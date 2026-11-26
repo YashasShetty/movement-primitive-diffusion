@@ -1,0 +1,36 @@
+# @package _global_
+# BTM (FEM membrane, E 38, mass 50) version A: the MPD transformer trained on the 150 DART demos plus successful,
+# under-cap baseline rollouts at E 3.8-380 and soft-E expert demos (change_logs/2026-11-12_btm_train_A_B.md).
+# The policy does NOT see the stiffness.
+defaults:
+  - train_prodmp_transformer
+  - _self_
+
+# Built with scripts/build_btm_conditioned_dataset.py
+train_trajectory_dir: bimanual_tissue_manipulation_fem_demos_rollouts_v1
+# The 89 validation demos (E 38) with log_young_modulus.npz added (needed by B), linked to bimanual_tissue_manipulation_fem_val
+val_trajectory_dir: bimanual_tissue_manipulation_fem_val_logE
+# The BTM defaults keep only the first 150 trajectories; use all
+num_trajectories: null
+seed: 0
+
+# Set from the dataset size, so A/B get about as many gradient steps as the baseline's 3000 epochs on the 150 demos
+epochs: 700
+eval_in_env_after_epochs: 50
+num_trajectories_in_env: -1  # the 89 validation targets
+
+wandb:
+  group: mpd-transformer-mixed-E
+
+workspace_config:
+  # Pick the best model over the whole stiffness range, not only at E 38: env i runs at tissue_stiffness_per_env[i],
+  # np.geomspace(3.8, 380, 10). 10 envs (not 15), so A and B can evaluate at the same time on this machine.
+  num_parallel_envs: 10
+  env_config:
+    create_scene_kwargs:
+      tissue_mass: 50
+      tissue_material: fem
+      tissue_young_modulus: 38
+      tissue_poisson_ratio: 0.45
+    tissue_stiffness_key: tissue_young_modulus
+    tissue_stiffness_per_env: [3.8, 6.3, 10.6, 17.6, 29.4, 49.1, 81.8, 136.5, 227.7, 380.0]

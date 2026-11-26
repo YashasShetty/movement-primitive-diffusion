@@ -1,0 +1,11 @@
+--- a/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/compat_layer.py
++++ b/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/compat_layer.py
+@@ -186,7 +186,7 @@
+         observation_dict = deque_to_array(self.observation_buffer)
+ 
+         # Scale the not yet scaled values
+-        for key in ["left_pose", "right_pose", "marker_positions", "target_positions", "time"]:
++        for key in ["left_pose", "right_pose", "marker_positions", "target_positions", "time", "tissue_state", "log_young_modulus"]:
+             if key in self.normalize_keys:
+                 observation_dict[key] = normalize(observation_dict[key], self.scaler_values[key], self.normalize_symmetrically)
+             elif key in self.standardize_keys:

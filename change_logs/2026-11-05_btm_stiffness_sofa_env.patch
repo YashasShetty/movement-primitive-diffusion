@@ -1,0 +1,75 @@
+diff --git a/sofa_env/scenes/bimanual_tissue_manipulation/bimanual_tissue_manipulation_env.py b/sofa_env/scenes/bimanual_tissue_manipulation/bimanual_tissue_manipulation_env.py
+index a538c0e..7872df3 100644
+--- a/sofa_env/scenes/bimanual_tissue_manipulation/bimanual_tissue_manipulation_env.py
++++ b/sofa_env/scenes/bimanual_tissue_manipulation/bimanual_tissue_manipulation_env.py
+@@ -546,6 +546,16 @@ class BimanualTissueManipulationEnv(SofaEnv):
+     def _get_info(self) -> dict:
+         """Assemble the info dictionary."""
+ 
++        # Stretch of the tissue's triangle edges relative to the flat rest grid: (length - rest length) / rest length.
++        # Max is the single most stretched edge, p99 the 99th percentile over all edges (less sensitive to one badly shaped element).
++        tissue_positions = self.tissue.mechanical_object.position.array()
++        edge_lengths = np.linalg.norm(tissue_positions[self.tissue_edges[:, 0]] - tissue_positions[self.tissue_edges[:, 1]], axis=1)
++        edge_strains = edge_lengths / self.tissue_reference_edge_lengths - 1.0
++        strain_info = {
++            "tissue_max_strain": float(np.max(edge_strains)),
++            "tissue_p99_strain": float(np.percentile(edge_strains, 99)),
++        }
++
+         for key, value in self.reward_info.items():
+             # shortens 'reward_delta_gripper_distance_to_torus_tracking_points'
+             # to 'ret_del_gri_dis_to_tor_tra_poi'
+@@ -553,7 +563,7 @@ class BimanualTissueManipulationEnv(SofaEnv):
+             shortened_key = reduce(lambda x, y: x + "_" + y[:3], words, "ret")
+             self.episode_info[shortened_key] += value
+ 
+-        return {**self.reward_info, **self.episode_info, **self.reward_features, **self.agent_specific_rewards}
++        return {**self.reward_info, **self.episode_info, **self.reward_features, **self.agent_specific_rewards, **strain_info}
+ 
+     def _get_observation(self, maybe_rgb_observation: Union[np.ndarray, None]) -> Union[np.ndarray, dict]:
+         """Return the observation based on the ObservationType.
+@@ -694,6 +704,16 @@ class BimanualTissueManipulationEnv(SofaEnv):
+         for _ in range(self._settle_steps):
+             self.sofa_simulation.animate(self._sofa_root_node, self._sofa_root_node.getDt())
+ 
++        # Unique edges of the tissue's triangles and their lengths in the flat grid the springs were built from, for the
++        # strain measure in _get_info. So strain is the actual stretch of the springs, including the sag under gravity
++        # (larger for softer tissue). The settled shape is not used as reference, because the tissue is still sagging
++        # for about 1 s after the settle steps.
++        triangles = self.tissue.tissue_topology.triangles.array()
++        edges = triangles[:, [[0, 1], [0, 2], [1, 2]]].reshape(-1, 2)
++        self.tissue_edges = np.unique(np.sort(edges, axis=1), axis=0)
++        rest_positions = self.tissue.grid_topology.position.array()
++        self.tissue_reference_edge_lengths = np.linalg.norm(rest_positions[self.tissue_edges[:, 0]] - rest_positions[self.tissue_edges[:, 1]], axis=1)
++
+         return self._get_observation(maybe_rgb_observation=self._maybe_update_rgb_buffer()), {}
+ 
+ 
+diff --git a/sofa_env/scenes/bimanual_tissue_manipulation/scene_description.py b/sofa_env/scenes/bimanual_tissue_manipulation/scene_description.py
+index ea52dc7..e1b9228 100644
+--- a/sofa_env/scenes/bimanual_tissue_manipulation/scene_description.py
++++ b/sofa_env/scenes/bimanual_tissue_manipulation/scene_description.py
+@@ -39,6 +39,7 @@ def createScene(
+     tissue_mass: float = 0.05,
+     tissue_grid_resolution: int = 40,
+     tissue_visual_resolution: int = 100,
++    tissue_stiffness: float = 90.0,
+ ) -> Dict:
+     """Creates the scene of the BimanualTissueManipulationEnv.
+ 
+@@ -53,6 +54,7 @@ def createScene(
+         tissue_mass (float): Mass of the tissue. Defaults to 0.03.
+         tissue_grid_resolution (int): Resolution of the tissue. Defaults to 20.
+         tissue_visual_resolution (int): Visual resolution of the tissue . Defaults to 30.
++        tissue_stiffness (float): Stiffness of the tissue's triangle springs (MeshSpringForceField). Higher values make the tissue stiffer.
+ 
+     Returns:
+         scene_creation_result = {
+@@ -153,6 +155,7 @@ def createScene(
+         visual_resolution=tissue_visual_resolution,
+         collision_group=1,
+         total_mass=tissue_mass,
++        stiffness=tissue_stiffness,
+     )
+ 
+     # Fix bottom edge

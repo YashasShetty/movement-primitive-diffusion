@@ -1,0 +1,334 @@
+--- a/conf/collect_rollouts.yaml
++++ b/conf/collect_rollouts.yaml
+@@ -20,5 +20,12 @@
+ # the evaluation seeds of stiffness_sweep.yaml (1, 2, 3), so collected episodes are not the ones used for evaluation.
+ seed: 100
+ 
++# Key of create_scene_kwargs that holds the stiffness: gallbladder_young_modulus (grasp_lift_touch), tissue_young_modulus
++# (bimanual_tissue_manipulation, FEM membrane) or tissue_stiffness (bimanual_tissue_manipulation, spring sheet).
++scene_stiffness_key: gallbladder_young_modulus
++
++# bimanual_tissue_manipulation only: the demos whose target positions define the episodes (shuffled every round).
++target_trajectory_dir: null
++
+ # Merged into the training config, e.g. to change the sampler. Empty by default to act exactly like during training.
+ to_change: {}
+--- a/movement_primitive_diffusion/utils/stiffness_estimator.py
++++ b/movement_primitive_diffusion/utils/stiffness_estimator.py
+@@ -22,7 +22,9 @@
+         self.y_mean, self.y_std = float(data["y_mean"]), float(data["y_std"])
+         self.window = int(data["window"])
+         self.feature_keys = [str(key) for key in data["feature_keys"]]
+-        # Gaussian noise added to every gallbladder_state coordinate once per step, as a stand-in for tracking noise
++        # Gaussian noise added to every tracked coordinate once per step, as a stand-in for tracking noise. Estimators
++        # saved before noise_keys existed (grasp_lift_touch) track gallbladder_state.
++        self.noise_keys = [str(key) for key in data["noise_keys"]] if "noise_keys" in data else ["gallbladder_state"]
+         self.tracking_noise = tracking_noise
+         self.rng = np.random.default_rng(seed)
+         self.history = deque(maxlen=self.window)
+@@ -35,7 +37,7 @@
+         values = []
+         for key in self.feature_keys:
+             value = np.asarray(observation[key], dtype=np.float32).ravel()
+-            if key == "gallbladder_state" and self.tracking_noise > 0:
++            if key in self.noise_keys and self.tracking_noise > 0:
+                 value = value + self.rng.normal(0.0, self.tracking_noise, size=value.shape).astype(np.float32)
+             values.append(value)
+         self.history.append(np.concatenate(values))
+--- a/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/bimanual_tissue_manipulation_vector_workspace.py
++++ b/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/bimanual_tissue_manipulation_vector_workspace.py
+@@ -1,10 +1,11 @@
++import json
+ import numpy as np
+ import wandb
+ import math
+ import matplotlib.pyplot as plt
+ import hydra
+ 
+-from omegaconf import DictConfig
++from omegaconf import DictConfig, OmegaConf
+ from typing import List, Optional, Dict
+ from pathlib import Path
+ 
+@@ -53,6 +54,13 @@
+         # Per-episode values of the last test_agent call, e.g. for scripts/stiffness_sweep.py
+         self.episode_metrics: Dict[str, np.ndarray] = {}
+ 
++        # If set (and the envs were created with record_trajectory=True), every episode of test_agent is written to this
++        # directory as rollout_<n> in the format of the demonstrations, with recording_metadata added to its
++        # metadata.json, and recorded_episodes gets one row per written episode (scripts/collect_rollouts.py).
++        self.trajectory_recording_dir: Optional[Path] = None
++        self.recording_metadata: Dict = {}
++        self.recorded_episodes: List[Dict] = []
++
+         # If we pass a dir that contains a list of trajectories, we will use the target positions from these trajectories to test the agent
+         self.val_trajectory_dir = val_trajectory_dir
+         if self.val_trajectory_dir is not None:
+@@ -134,6 +142,55 @@
+ 
+                 self.progress_bar.set_postfix(final_distance=mean_distance)
+ 
++        if self.trajectory_recording_dir is not None:
++            self.write_recorded_trajectories(caller_locals)
++
++    def write_recorded_trajectories(self, caller_locals: Dict) -> None:
++        """Write the episodes the envs recorded in this episode sequence, skipping envs that only filled up the last sequence."""
++        recordings = self.vector_env.call("get_recorded_trajectory")
++        young_moduli = self.vector_env.get_attr("young_modulus")
++        scene_kwargs = self.vector_env.get_attr("create_scene_kwargs")
++        self.trajectory_recording_dir.mkdir(parents=True, exist_ok=True)
++
++        env_index_offset = caller_locals["episode_sequence_index"] * self.num_parallel_envs
++        for env_index, trajectory in enumerate(recordings):
++            trajectory_index = env_index_offset + env_index
++            if trajectory_index >= caller_locals["num_trajectories"]:
++                continue
++
++            name = f"rollout_{len([path for path in self.trajectory_recording_dir.iterdir() if path.is_dir()]):05d}"
++            trajectory_dir = self.trajectory_recording_dir / name
++            trajectory_dir.mkdir()
++            for key, value in trajectory.items():
++                np.savez_compressed(trajectory_dir / f"{key}.npz", value)
++
++            p99 = trajectory["tissue_p99_strain"][1:, 0]
++            episode = {
++                "name": name,
++                "young_modulus": float(young_moduli[env_index]),
++                "trajectory_index": int(trajectory_index),
++                "target_source": self.val_trajectories[trajectory_index].name if self.val_trajectory_dir is not None else None,
++                "successful": bool(caller_locals["successful_buffer"][env_index]),
++                "num_steps": int(len(trajectory["time"]) - 1),
++                "final_distance": float(self.hook_values["final_distance_per_episode"][trajectory_index]),
++                # NaN if the simulation blew up
++                "peak_tissue_p99_strain": float(np.max(p99)) if np.all(np.isfinite(p99)) else float("nan"),
++                "peak_tissue_force": float(np.max(trajectory["force_on_tissue"])),
++            }
++            metadata = {
++                "frame_skip": self.env_config.frame_skip,
++                "time_step": self.env_config.time_step,
++                "observation_type": self.env_config.observation_type,
++                "scene_kwargs": dict(scene_kwargs[env_index] or {}),
++                "source": "policy_rollout",
++                **self.recording_metadata,
++                **episode,
++            }
++            with open(trajectory_dir / "metadata.json", "w") as file:
++                # The env adds config objects (e.g. image_shape as a ListConfig) to its create_scene_kwargs
++                json.dump(metadata, file, indent=2, default=lambda value: OmegaConf.to_container(value, resolve=True) if OmegaConf.is_config(value) else str(value))
++            self.recorded_episodes.append(episode)
++
+     def test_agent(self, agent: BaseAgent, num_trajectories: int = 10) -> dict:
+         # If num_trajectories is set to -1 and we have a val_trajectory_dir, we will test on all trajectories in this dir
+         # Otherwise, we will test on num_trajectories, either from the val_trajectory_dir or randomly generated
+--- a/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/compat_layer.py
++++ b/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/compat_layer.py
+@@ -13,6 +13,10 @@
+ from sofa_env.scenes.bimanual_tissue_manipulation.bimanual_tissue_manipulation_env import ActionType, BimanualTissueManipulationEnv, ObservationType, RenderMode
+ 
+ 
++# 10 points over the sheet, away from the fixed bottom edge and the grasped corners: rows at y = 20, 5, -10
++DEFAULT_TRACKING_POINTS = [(-25, 20), (0, 20), (25, 20), (-30, 5), (-10, 5), (10, 5), (30, 5), (-25, -10), (0, -10), (25, -10)]
++
++
+ class BimanualTissueManipulationEnvCompatLayer(BimanualTissueManipulationEnv):
+     def __init__(
+         self,
+@@ -25,6 +29,9 @@
+         with_rgb_images: bool = False,
+         calculate_accelerations: bool = True,
+         tissue_stiffness_per_env: Optional[List[float]] = None,
++        tissue_stiffness_key: str = "tissue_stiffness",
++        record_trajectory: bool = False,
++        tracking_points: Optional[List[Tuple[float, float]]] = None,
+         *args,
+         **kwargs,
+     ):
+@@ -39,13 +46,26 @@
+         if kwargs.get("create_scene_kwargs") is not None:
+             kwargs["create_scene_kwargs"] = OmegaConf.to_container(kwargs["create_scene_kwargs"], resolve=True)
+ 
+-        # One tissue stiffness per env of the vector workspace, picked by the env's index (passed as seed)
++        # One tissue stiffness per env of the vector workspace, picked by the env's index (passed as seed).
++        # tissue_stiffness_key: tissue_stiffness for the spring sheet, tissue_young_modulus for the FEM membrane.
++        self.tissue_stiffness_key = tissue_stiffness_key
+         if tissue_stiffness_per_env is not None:
+             kwargs["create_scene_kwargs"] = kwargs.get("create_scene_kwargs") or {}
+-            kwargs["create_scene_kwargs"]["tissue_stiffness"] = float(tissue_stiffness_per_env[seed])
++            kwargs["create_scene_kwargs"][tissue_stiffness_key] = float(tissue_stiffness_per_env[seed])
+ 
+         super().__init__(*args, **kwargs)
+ 
++        # Tracked tissue points (stiffness estimator, version C): the mesh nodes closest to these (x, y) positions on
++        # the undeformed sheet (80 x 60, centred; bottom edge fixed at y = -30, grippers at the top corners). Chosen
++        # on the rest grid, so they are the same nodes at every stiffness. tissue_state is their x, y per step.
++        self.tracking_points = np.array(tracking_points if tracking_points is not None else DEFAULT_TRACKING_POINTS, dtype=np.float64)
++        self.tissue_tracking_indices: Optional[np.ndarray] = None
++
++        # If True, the unnormalized states of every episode are kept in self.recorded_trajectory (see record_step)
++        self.record_trajectory = record_trajectory
++        self.recorded_trajectory = defaultdict(list)
++        self.recording_active = False
++
+         self.previous_pos = None
+         self.time_step_counter = 0
+         self.rgb_image_size = rgb_image_size if isinstance(rgb_image_size[0], int) else rgb_image_size[0]
+@@ -118,6 +138,20 @@
+ 
+         return acc
+ 
++    @property
++    def young_modulus(self) -> float:
++        """The tissue stiffness this env was created with (NaN if create_scene_kwargs does not set it)."""
++        return float((self.create_scene_kwargs or {}).get(self.tissue_stiffness_key, np.nan))
++
++    @property
++    def tissue_state(self) -> np.ndarray:
++        """x, y of the tracked tissue nodes, shape (num_points, 2)."""
++        if self.tissue_tracking_indices is None:
++            # The rest grid, not the settled sheet: the sag under gravity depends on the stiffness
++            rest = self.tissue.grid_topology.position.array()[:, :2]
++            self.tissue_tracking_indices = np.array([np.argmin(np.linalg.norm(rest - point, axis=1)) for point in self.tracking_points])
++        return self.tissue.mechanical_object.position.array()[self.tissue_tracking_indices, :2].copy()
++
+     def update_observation_buffer(self) -> None:
+         self.observation_buffer["left_pd_state"].append(self.current_pos[:2])
+         self.observation_buffer["left_pd_velocity"].append(self.current_vel[:2])
+@@ -136,6 +170,8 @@
+         self.observation_buffer["target_positions"].append(self.target_positions[:, :2].astype(np.float32).ravel())
+         self.observation_buffer["target_positions_in_image"].append(self.get_target_positions_in_image().astype(np.float32).ravel())
+         self.observation_buffer["time"].append(np.array([self.time_step_counter * self.dt], dtype=np.float32))
++        self.observation_buffer["tissue_state"].append(self.tissue_state.astype(np.float32).ravel())
++        self.observation_buffer["log_young_modulus"].append(np.array([np.log(self.young_modulus)], dtype=np.float32))
+ 
+         if self.with_rgb_images:
+             original_image = self._update_rgb_buffer()
+@@ -204,8 +240,50 @@
+             if self.time_step_counter >= self.time_limit:
+                 truncated = True
+ 
++        # The vector workspace keeps stepping envs whose episode is over, so recording stops at the first done
++        if self.record_trajectory and self.recording_active:
++            self.record_step(info)
++            if terminated or truncated:
++                self.recording_active = False
++
+         return observation, reward, terminated, truncated, info
+ 
++    def record_step(self, info: Optional[dict] = None) -> None:
++        """Append the current unnormalized state to self.recorded_trajectory, with the keys and conventions of the BTM demonstrations."""
++        state = np.concatenate([self.left_gripper.get_state()[[0, 3]], self.right_gripper.get_state()[[0, 3]]]).astype(np.float64)
++        self.recorded_trajectory["left_pd_state"].append(state[:2])
++        self.recorded_trajectory["right_pd_state"].append(state[2:])
++        self.recorded_trajectory["left_pose"].append(self.left_gripper.get_pose().astype(np.float64))
++        self.recorded_trajectory["right_pose"].append(self.right_gripper.get_pose().astype(np.float64))
++        self.recorded_trajectory["marker_positions"].append(self.tissue.get_marker_positions()[:, :2].astype(np.float64).ravel())
++        self.recorded_trajectory["marker_positions_in_image"].append(self.get_marker_positions_in_image().astype(np.float64).ravel())
++        self.recorded_trajectory["target_positions"].append(self.target_positions[:, :2].astype(np.float64).ravel())
++        self.recorded_trajectory["target_positions_in_image"].append(self.get_target_positions_in_image().astype(np.float64).ravel())
++        self.recorded_trajectory["time"].append(len(self.recorded_trajectory["time"]) * self.dt)
++
++        # Not part of the demonstrations. Zero at reset, where there is no info dict yet.
++        info = info or {}
++        self.recorded_trajectory["tissue_state"].append(self.tissue_state.ravel())
++        self.recorded_trajectory["young_modulus"].append([self.young_modulus])
++        self.recorded_trajectory["tissue_p99_strain"].append([info.get("tissue_p99_strain", 0.0)])
++        self.recorded_trajectory["tissue_max_strain"].append([info.get("tissue_max_strain", 0.0)])
++        self.recorded_trajectory["force_on_tissue"].append([info.get("force_on_tissue", 0.0)])
++
++    def get_recorded_trajectory(self) -> Dict[str, np.ndarray]:
++        """Arrays of the last recorded episode, with T + 1 states (reset and after every step).
++
++        As in the demonstrations: velocities are finite differences (zero at reset), and the *_action keys are the
++        next state (state_action[t] = state[t + 1], the last entry repeats the last state).
++        """
++        trajectory = {key: np.array(value) for key, value in self.recorded_trajectory.items()}
++        for side in ["left", "right"]:
++            state = trajectory[f"{side}_pd_state"]
++            velocity = np.vstack([np.zeros((1, state.shape[1])), np.diff(state, axis=0) / self.dt])
++            trajectory[f"{side}_pd_velocity"] = velocity
++            trajectory[f"{side}_pd_state_action"] = np.vstack([state[1:], state[-1:]])
++            trajectory[f"{side}_pd_velocity_action"] = np.vstack([velocity[1:], velocity[-1:]])
++        return trajectory
++
+     def reset(self, *args, **kwargs):
+         self.time_step_counter = 0
+         reset_results = super().reset(*args, **kwargs)
+@@ -217,6 +295,11 @@
+         if self.calculate_accelerations:
+             self.previous_tissue_velocity = self.tissue.get_tissue_velocities().copy()
+ 
++        if self.record_trajectory:
++            self.recorded_trajectory = defaultdict(list)
++            self.recording_active = True
++            self.record_step()
++
+         return reset_results
+ 
+     def get_distances_to_targets(self) -> Dict:
+--- a/scripts/collect_rollouts.py
++++ b/scripts/collect_rollouts.py
+@@ -16,12 +16,17 @@
+ 
+ @hydra.main(version_base=None, config_path="../conf", config_name="collect_rollouts")
+ def main(cfg: DictConfig) -> None:
+-    """Record episodes of one frozen grasp_lift_touch checkpoint at random gallbladder stiffness values.
++    """Record episodes of one frozen checkpoint at random tissue stiffness values (grasp_lift_touch or bimanual_tissue_manipulation).
+ 
+     Every episode, successful or not, is written to cfg.trajectory_dir as a trajectory in the same format as the
+-    demonstrations in data/grasp_lift_touch, plus young_modulus, strain and cauter-target distance per step. The
+-    stiffness, success and peak strain of each episode are in its metadata.json and in cfg.trajectory_dir/rollouts.csv,
+-    which is what to filter on when building a training set.
++    demonstrations, plus young_modulus, strain and tracked tissue points per step. The stiffness, success and peak
++    strain of each episode are in its metadata.json and in cfg.trajectory_dir/rollouts.csv, which is what to filter on
++    when building a training set.
++
++    bimanual_tissue_manipulation: the stiffness is create_scene_kwargs[cfg.scene_stiffness_key] (tissue_young_modulus
++    for the FEM membrane). Episodes are defined by target positions, taken from cfg.target_trajectory_dir (use the
++    training demos, so the evaluation targets stay unseen) and shuffled every round. The workspace has no seed; the
++    episodes of a round differ by stiffness, target and the policy's sampling noise (torch seed per round).
+     """
+     trajectory_dir = Path(hydra.utils.to_absolute_path(cfg.trajectory_dir))
+     if trajectory_dir.exists() and any(path.is_dir() for path in trajectory_dir.iterdir()):
+@@ -34,6 +39,10 @@
+     run_cfg.workspace_config.num_upload_successful_videos = 0
+     run_cfg.workspace_config.num_upload_failed_videos = 0
+     run_cfg.workspace_config.env_config.record_trajectory = True
++    is_btm = "bimanual_tissue_manipulation" in run_cfg.workspace_config._target_
++    if is_btm:
++        run_cfg.workspace_config.val_trajectory_dir = cfg.target_trajectory_dir
++        run_cfg.workspace_config.env_config.tissue_stiffness_key = cfg.scene_stiffness_key
+ 
+     # Same seeds as in training, so the train/val split (and therefore sigma_data) is the same
+     if "seed" in run_cfg:
+@@ -56,17 +65,26 @@
+         workspace_seed = cfg.seed * 1000 + round_index + 1
+         log.info(f"Round {round_index}: {workspace_seed=} young_moduli={young_moduli}")
+ 
+-        run_cfg.workspace_config.env_config.young_modulus_per_env = young_moduli
+-        run_cfg.workspace_config.seed = workspace_seed
+-        workspace = hydra.utils.instantiate(run_cfg.workspace_config)
++        if is_btm:
++            run_cfg.workspace_config.env_config.tissue_stiffness_per_env = young_moduli
++            torch.manual_seed(workspace_seed)
++            workspace = hydra.utils.instantiate(run_cfg.workspace_config)
++            # A new random order of the targets every round; test_agent uses the first num_trajectories
++            order = rng.permutation(len(workspace.target_positions))
++            workspace.target_positions = [workspace.target_positions[i] for i in order]
++            workspace.val_trajectories = [workspace.val_trajectories[i] for i in order]
++        else:
++            run_cfg.workspace_config.env_config.young_modulus_per_env = young_moduli
++            run_cfg.workspace_config.seed = workspace_seed
++            workspace = hydra.utils.instantiate(run_cfg.workspace_config)
+ 
+         # Make sure every env got its own stiffness
+-        env_young_moduli = [kwargs.get("gallbladder_young_modulus") for kwargs in workspace.vector_env.get_attr("create_scene_kwargs")]
++        env_young_moduli = [kwargs.get(cfg.scene_stiffness_key) for kwargs in workspace.vector_env.get_attr("create_scene_kwargs")]
+         if env_young_moduli != young_moduli:
+             raise RuntimeError(f"Envs were created with {env_young_moduli=}, expected {young_moduli}.")
+ 
+         workspace.trajectory_recording_dir = trajectory_dir
+-        workspace.recording_metadata = {"checkpoint": str(cfg.weights), "round": round_index}
++        workspace.recording_metadata = {"checkpoint": str(cfg.weights), "round": round_index, "round_seed": workspace_seed}
+         # Trajectory index = episode sequence * num_parallel_envs + env index, so env i runs all of its episodes at young_moduli[i]
+         results = workspace.test_agent(agent, cfg.num_parallel_envs * cfg.episodes_per_env)
+         episode_metrics = workspace.episode_metrics

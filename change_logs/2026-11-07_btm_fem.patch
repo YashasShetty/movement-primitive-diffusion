@@ -1,0 +1,77 @@
+--- a/scripts/plot_btm_stiffness_sweep.py
++++ b/scripts/plot_btm_stiffness_sweep.py
+@@ -39,6 +39,8 @@
+     parser.add_argument("--out-dir", required=True)
+     parser.add_argument("--reference-stiffness", type=float, default=90.0, help="default stiffness of the env, the training condition")
+     parser.add_argument("--strain-cap", type=float, default=None, help="default: p95 of the peak p99 strain at --reference-stiffness")
++    parser.add_argument("--x-label", default="tissue spring stiffness (sim units, log scale)")
++    parser.add_argument("--reference-name", default="training stiffness", help="annotation of the --reference-stiffness line")
+     parser.add_argument("--label", default="bimanual_tissue_manipulation baseline", help="start of the figure title")
+     parser.add_argument("--diverged-strain", type=float, default=20.0, help="peak p99 strain above which an episode counts as diverged")
+     args = parser.parse_args()
+@@ -68,17 +70,17 @@
+     summary["strain_cap"] = strain_cap
+     summary.to_csv(out_dir / "summary.csv", index=False)
+     with pd.option_context("display.width", 200, "display.max_columns", 40):
+-        print(f"strain cap {strain_cap:.3f} (p95 of peak p99 strain at stiffness {args.reference_stiffness:g})")
++        print(f"strain cap {strain_cap:.3f} (given, or p95 of peak p99 strain at {args.reference_stiffness:g})")
+         print(summary[["stiffness", "episodes", "successful_pct", "safe_success_pct", "over_cap_pct", "diverged_pct", "median_peak_tissue_p99_strain", "median_peak_tissue_force", "median_final_distance"]].round(3).to_string(index=False))
+ 
+     plot(summary, strain_cap, args, out_dir)
+ 
+ 
+-def style(ax, title, ylabel):
++def style(ax, title, ylabel, xlabel):
+     ax.set_xscale("log")
+     ax.set_title(title, fontsize=11, color=INK)
+     ax.set_ylabel(ylabel, color=MUTED)
+-    ax.set_xlabel("tissue spring stiffness (sim units, log scale)", color=MUTED)
++    ax.set_xlabel(xlabel, color=MUTED)
+     ax.grid(True, color=GRID, linewidth=0.8)
+     ax.set_axisbelow(True)
+     for spine in ("top", "right"):
+@@ -93,7 +95,7 @@
+         ax.plot(x, summary[column], color=COLORS[index], marker=MARKERS[index], linewidth=2, markersize=7, label=label, zorder=3)
+     ax.set_ylim(0, 105)
+     ax.legend(frameon=False, fontsize=8, loc="center left")
+-    style(ax, "Episode outcomes", "% of episodes")
++    style(ax, "Episode outcomes", "% of episodes", args.x_label)
+ 
+     for ax, (column, title, ylabel) in zip(
+         axes[1:],
+@@ -111,11 +113,11 @@
+             ax.legend(frameon=False, fontsize=8)
+         if column == "peak_tissue_force":
+             ax.set_yscale("log")
+-        style(ax, title, ylabel)
++        style(ax, title, ylabel, args.x_label)
+ 
+     for ax in axes:
+         ax.axvline(args.reference_stiffness, color="#9b9a94", linestyle="--", linewidth=1)
+-    axes[0].annotate("training stiffness", (args.reference_stiffness, 2), xytext=(4, 0), textcoords="offset points", fontsize=8, color=MUTED)
++    axes[0].annotate(args.reference_name, (args.reference_stiffness, 2), xytext=(4, 0), textcoords="offset points", fontsize=8, color=MUTED)
+     fig.suptitle(f"{args.label}: {int(summary.episodes.iloc[0])} episodes per stiffness", fontsize=10, color=MUTED)
+     fig.tight_layout()
+     fig.savefig(out_dir / "stiffness_sweep.png", dpi=150)
+--- a/scripts/plot_btm_sweep_episodes.py
++++ b/scripts/plot_btm_sweep_episodes.py
+@@ -32,6 +32,8 @@
+     parser.add_argument("--reference-stiffness", type=float, default=90.0)
+     parser.add_argument("--diverged-strain", type=float, default=20.0)
+     parser.add_argument("--strain-cap", type=float, default=None, help="default: p95 of the peak p99 strain at --reference-stiffness")
++    parser.add_argument("--value-name", default="stiffness", help="name of the swept value in panel titles, e.g. E")
++    parser.add_argument("--reference-name", default="training", help="marks the --reference-stiffness panel")
+     parser.add_argument("--label", default="bimanual_tissue_manipulation baseline", help="start of the figure title")
+     parser.add_argument("--strain-ceiling", type=float, default=8.0, help="top of the strain axis; diverged episodes are drawn here")
+     args = parser.parse_args()
+@@ -77,8 +79,8 @@
+             note = f"median {valid.median():.3g} · p95 {valid.quantile(0.95):.3g}"
+         for boundary in range(1, len(seeds)):
+             ax.axvline(boundary * per_seed - 0.5, color=DIVIDER, linestyle="--", linewidth=0.8)
+-        training = " (training)" if stiffness == args.reference_stiffness else ""
+-        ax.set_title(f"stiffness {stiffness:g}{training}\n{note}", fontsize=10, color=INK, fontweight="bold" if training else "normal")
++        training = f" ({args.reference_name})" if stiffness == args.reference_stiffness else ""
++        ax.set_title(f"{args.value_name} {stiffness:g}{training}\n{note}", fontsize=10, color=INK, fontweight="bold" if training else "normal")
+         ax.grid(True, color=GRID, linewidth=0.8)
+         ax.set_axisbelow(True)
+         for spine in ("top", "right"):

@@ -1,0 +1,28 @@
+# @package _global_
+# Version A of the stiffness conditioning plan: the MPD transformer trained on the original demonstrations plus
+# successful, low-strain policy rollouts at gallbladder Young's moduli from 150 to 15000 (see
+# change_logs/2026-10-31_train_mixed_E.md). The policy does NOT see the stiffness.
+defaults:
+  - train_prodmp_transformer
+  - _self_
+
+# Built with scripts/build_conditioned_dataset.py
+trajectory_dir: grasp_lift_touch_demos_rollouts_v1
+
+# Same split for every run on this data (the original config had no seed, so its split was random)
+seed: 0
+
+# About 5x the data of the original 100 demos, so 600 epochs give about as many gradient steps as the original 3000
+epochs: 600
+eval_in_env_after_epochs: 50
+# 7 episodes for each of the 15 stiffness values below
+num_trajectories_in_env: 105
+
+wandb:
+  group: mpd-transformer-mixed-E
+
+workspace_config:
+  # Pick the best model over the whole stiffness range, not only at the default E = 1500.
+  # Env i runs at young_modulus_per_env[i]: np.geomspace(150, 15000, 15).
+  env_config:
+    young_modulus_per_env: [150.0, 208.4, 289.6, 402.4, 559.1, 776.9, 1079.5, 1500.0, 2084.2, 2896.0, 4024.0, 5591.4, 7769.2, 10795.3, 15000.0]

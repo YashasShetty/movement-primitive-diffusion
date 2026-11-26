@@ -9,6 +9,7 @@ from typing import Dict, List, Tuple, Optional, Union
 
 from movement_primitive_diffusion.datasets.scalers import denormalize, destandardize, normalize, standardize
 from movement_primitive_diffusion.utils.helper import deque_to_array
+from movement_primitive_diffusion.utils.stiffness_estimator import StiffnessEstimator
 
 from sofa_env.scenes.grasp_lift_touch.grasp_lift_touch_env import ActionType, GraspLiftTouchEnv, ObservationType, Phase, RenderMode
 
@@ -22,9 +23,16 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
         rgb_image_size: Union[Tuple[int, int], List[Tuple[int, int]]],
         rgb_image_crop_size: Union[Tuple[int, int], List[Tuple[int, int]]],
         time_limit: Optional[int] = None,
-        seed: Optional[int] = None,  # NOTE: Unused
+        seed: Optional[int] = None,  # NOTE: Not a random seed. The vector workspace passes the env's index here.
         with_rgb_images: bool = False,
         calculate_accelerations: bool = True,
+        young_modulus_per_env: Optional[List[float]] = None,
+        record_trajectory: bool = False,
+        observed_young_modulus_scale: float = 1.0,
+        observed_young_modulus_value: Optional[float] = None,
+        observed_young_modulus_reveal_phase: Optional[int] = None,
+        young_modulus_estimator_path: Optional[str] = None,
+        young_modulus_estimator_noise: float = 0.0,
         *args,
         **kwargs,
     ):
@@ -36,7 +44,44 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
         reward_mount_dict = OmegaConf.to_container(kwargs["reward_amount_dict"], resolve=True, throw_on_missing=True)
         kwargs["reward_amount_dict"] = {Phase[key]: value for key, value in reward_mount_dict.items()}
 
+        # Hydra passes nested configs as DictConfig, but GraspLiftTouchEnv silently replaces anything that is not a dict
+        # with an empty dict. Convert it, so values such as gallbladder_young_modulus actually reach createScene.
+        if kwargs.get("create_scene_kwargs") is not None:
+            kwargs["create_scene_kwargs"] = OmegaConf.to_container(kwargs["create_scene_kwargs"], resolve=True)
+
+        # One gallbladder stiffness per env of the vector workspace, picked by the env's index (passed as seed)
+        if young_modulus_per_env is not None:
+            kwargs["create_scene_kwargs"] = kwargs.get("create_scene_kwargs") or {}
+            kwargs["create_scene_kwargs"]["gallbladder_young_modulus"] = float(young_modulus_per_env[seed])
+
         super().__init__(*args, **kwargs)
+
+        # If True, the unnormalized states of every episode are kept in self.recorded_trajectory (see record_step)
+        self.record_trajectory = record_trajectory
+        self.recorded_trajectory = defaultdict(list)
+        self.recording_active = False
+
+        # What the policy observes as log_young_modulus, to test how sensitive a stiffness-conditioned policy is to a
+        # wrong value. Default: the true E. observed_young_modulus_value replaces it with a fixed value. With
+        # observed_young_modulus_reveal_phase, the fixed value is observed until that phase is first reached, then the
+        # true E (times observed_young_modulus_scale) for the rest of the episode.
+        if observed_young_modulus_reveal_phase is not None and observed_young_modulus_value is None:
+            raise ValueError("observed_young_modulus_reveal_phase needs observed_young_modulus_value as the value observed before it.")
+        self.observed_young_modulus_scale = observed_young_modulus_scale
+        self.observed_young_modulus_value = observed_young_modulus_value
+        self.observed_young_modulus_reveal_phase = observed_young_modulus_reveal_phase
+        self.young_modulus_revealed = False
+
+        # Version C: the policy observes E as estimated from the tracking points (scripts/train_stiffness_estimator.py)
+        # instead of the true E. young_modulus_estimator_noise is Gaussian noise added to the tracking points the
+        # estimator sees (not the policy). A fixed observed_young_modulus_value with a reveal phase is observed before
+        # the estimate, e.g. as a prior during GRASP.
+        self.young_modulus_estimator = None
+        self.young_modulus_estimate = (float(np.log(1500.0)), float("inf"))
+        if young_modulus_estimator_path is not None:
+            self.young_modulus_estimator = StiffnessEstimator(young_modulus_estimator_path, young_modulus_estimator_noise, seed=seed)
+            if not set(self.young_modulus_estimator.feature_keys) <= {"gallbladder_state", "phase"}:
+                raise ValueError(f"The env only provides gallbladder_state and phase to the estimator, not {self.young_modulus_estimator.feature_keys}.")
 
         self.previous_pos = None
         self.time_step_counter = 0
@@ -147,6 +192,13 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
 
         self.observation_buffer["time"].append(np.array([self.time_step_counter * self.dt], dtype=np.float32))
 
+        if self.young_modulus_estimator is not None:
+            self.young_modulus_estimator.append({"gallbladder_state": gallbladder_state, "phase": [self.active_phase.value]})
+            self.young_modulus_estimate = self.young_modulus_estimator.estimate()
+
+        # Stiffness of this env, for policies conditioned on it (see scripts/build_conditioned_dataset.py)
+        self.observation_buffer["log_young_modulus"].append(np.array([np.log(self.observed_young_modulus)], dtype=np.float32))
+
         if self.with_rgb_images:
             original_image = self._update_rgb_buffer()
             resized_image = cv2.resize(original_image, self.rgb_image_size)
@@ -156,11 +208,24 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
             ]
             self.observation_buffer["rgb"].append(np.moveaxis(cropped_image, -1, 0).astype(np.float32) / 255.0)
 
+    @property
+    def observed_young_modulus(self) -> float:
+        """The E the policy observes: the true E unless overridden by the observed_young_modulus_* arguments or the estimator."""
+        true_young_modulus = self.create_scene_kwargs.get("gallbladder_young_modulus", 1500.0)
+        if self.observed_young_modulus_reveal_phase is not None and self.active_phase.value >= self.observed_young_modulus_reveal_phase:
+            # Stays revealed for the rest of the episode, also if the phase falls back after a lost grasp
+            self.young_modulus_revealed = True
+        if self.observed_young_modulus_value is not None and not self.young_modulus_revealed:
+            return self.observed_young_modulus_value
+        if self.young_modulus_estimator is not None:
+            return float(np.exp(self.young_modulus_estimate[0]))
+        return true_young_modulus * self.observed_young_modulus_scale
+
     def get_observation_dict(self) -> Dict[str, np.ndarray]:
         observation_dict = deque_to_array(self.observation_buffer)
 
         # Scale the not yet scaled values
-        for key in ["gripper_pose", "cauter_pose", "gallbladder_state", "phase", "time"]:
+        for key in ["gripper_pose", "cauter_pose", "gallbladder_state", "phase", "time", "log_young_modulus"]:
             if key in self.normalize_keys:
                 observation_dict[key] = normalize(observation_dict[key], self.scaler_values[key], self.normalize_symmetrically)
             elif key in self.standardize_keys:
@@ -209,16 +274,70 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
 
         # Update the observation buffer
         self.update_observation_buffer()
+        info["observed_young_modulus"] = self.observed_young_modulus
 
         # Check if the time limit has been reached
         if self.time_limit is not None:
             if self.time_step_counter >= self.time_limit:
                 truncated = True
 
+        # The vector workspace keeps stepping envs whose episode is over, so recording stops at the first done
+        if self.record_trajectory and self.recording_active:
+            self.recorded_trajectory["action"].append(action.copy())
+            self.record_step(info)
+            if terminated or truncated:
+                self.recording_active = False
+
         return observation, reward, terminated, truncated, info
+
+    def record_step(self, info: Optional[dict] = None) -> None:
+        """Append the current unnormalized state to self.recorded_trajectory, with the same keys and conventions as the demonstrations in data/grasp_lift_touch."""
+        gripper_state = self.gripper.articulated_state.copy()
+        cauter_state = self.cauter.ptsd_state.copy()
+        if len(self.recorded_trajectory["gripper_tpsda_state"]) == 0:
+            gripper_velocity = np.zeros_like(gripper_state)
+            cauter_velocity = np.zeros_like(cauter_state)
+        else:
+            gripper_velocity = (gripper_state - self.recorded_trajectory["gripper_tpsda_state"][-1]) / self.dt
+            cauter_velocity = (cauter_state - self.recorded_trajectory["cauter_tpsd_state"][-1]) / self.dt
+
+        self.recorded_trajectory["gripper_tpsda_state"].append(gripper_state)
+        self.recorded_trajectory["cauter_tpsd_state"].append(cauter_state)
+        self.recorded_trajectory["gripper_tpsda_velocity"].append(gripper_velocity)
+        self.recorded_trajectory["cauter_tpsd_velocity"].append(cauter_velocity)
+        self.recorded_trajectory["gripper_pose"].append(self.gripper.get_pose().copy())
+        self.recorded_trajectory["cauter_pose"].append(self.cauter.get_pose().copy())
+
+        gallbladder_state = self.gallbladder_surface_mechanical_object.position.array()[self.gallbladder_tracking_indices].copy()
+        self.recorded_trajectory["gallbladder_state"].append(gallbladder_state.ravel())
+        self.recorded_trajectory["gallbladder_state_normalized"].append(normalize(gallbladder_state, self.extra_scaler_values["gallbladder_state"], self.normalize_symmetrically).ravel())
+        self.recorded_trajectory["phase"].append([self.active_phase.value])
+        self.recorded_trajectory["time"].append((len(self.recorded_trajectory["time"])) * self.dt)
+
+        # Not part of the demonstrations. Zero at reset, where there is no info dict yet.
+        info = info or {}
+        self.recorded_trajectory["young_modulus"].append([self.create_scene_kwargs.get("gallbladder_young_modulus", 1500.0)])
+        self.recorded_trajectory["observed_young_modulus"].append([self.observed_young_modulus])
+        self.recorded_trajectory["gallbladder_p99_strain"].append([info.get("gallbladder_p99_strain", 0.0)])
+        self.recorded_trajectory["gallbladder_max_strain"].append([info.get("gallbladder_max_strain", 0.0)])
+        self.recorded_trajectory["distance_cauter_target"].append([info.get("distance_cauter_target", self.reward_features["distance_cauter_target"])])
+
+    def get_recorded_trajectory(self) -> Dict[str, np.ndarray]:
+        """Arrays of the last recorded episode, with T + 1 states (reset and after every step) and T actions.
+
+        As in the demonstrations, the *_action keys are the next state: state_action[t] = state[t + 1], and the last
+        entry repeats the last state.
+        """
+        trajectory = {key: np.array(value) for key, value in self.recorded_trajectory.items()}
+        for key in ["gripper_tpsda_state", "cauter_tpsd_state", "gripper_tpsda_velocity", "cauter_tpsd_velocity"]:
+            trajectory[f"{key}_action"] = np.concatenate([trajectory[key][1:], trajectory[key][-1:]], axis=0)
+        return trajectory
 
     def reset(self, *args, **kwargs):
         self.time_step_counter = 0
+        self.young_modulus_revealed = False
+        if self.young_modulus_estimator is not None:
+            self.young_modulus_estimator.reset()
         reset_results = super().reset(*args, **kwargs)
 
         # Fill observation buffer with initial values
@@ -227,6 +346,11 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
 
         if self.calculate_accelerations:
             self.previous_tissue_velocity = self.gallbladder.get_tissue_velocities().copy()
+
+        if self.record_trajectory:
+            self.recorded_trajectory = defaultdict(list)
+            self.recording_active = True
+            self.record_step()
 
         return reset_results
 

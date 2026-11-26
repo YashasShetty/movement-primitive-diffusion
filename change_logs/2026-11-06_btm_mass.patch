@@ -1,0 +1,105 @@
+--- a/scripts/stiffness_sweep.py
++++ b/scripts/stiffness_sweep.py
+@@ -20,7 +20,8 @@
+ 
+     The swept values are set as create_scene_kwargs[cfg.stiffness_key] of every env: gallbladder_young_modulus for
+     grasp_lift_touch, tissue_stiffness for bimanual_tissue_manipulation. In the outputs the value is called
+-    young_modulus for either task, so the plotting scripts work for both.
++    young_modulus for either task, so the plotting scripts work for both. cfg.scene_kwargs are passed to every env as
++    well, unchanged over the sweep (e.g. tissue_mass for bimanual_tissue_manipulation).
+ 
+     Writes to the hydra output dir:
+         summary.csv: one row per (young_modulus, seed) with the scalar results of workspace.test_agent.
+@@ -61,7 +62,9 @@
+     for young_modulus in cfg.young_moduli:
+         for seed in cfg.seeds:
+             log.info(f"Evaluating {young_modulus=} {seed=}")
+-            run_cfg.workspace_config.env_config.create_scene_kwargs = {cfg.stiffness_key: float(young_modulus)}
++            # Fixed scene arguments (e.g. tissue_mass) first, then the swept stiffness
++            scene_kwargs = OmegaConf.to_container(cfg.get("scene_kwargs") or {}, resolve=True)
++            run_cfg.workspace_config.env_config.create_scene_kwargs = {**scene_kwargs, cfg.stiffness_key: float(young_modulus)}
+             if "seed" in run_cfg.workspace_config:
+                 run_cfg.workspace_config.seed = int(seed)
+             else:
+@@ -74,8 +77,9 @@
+ 
+             # Make sure the stiffness actually reached the envs
+             for env_kwargs in workspace.vector_env.get_attr("create_scene_kwargs"):
+-                if env_kwargs.get(cfg.stiffness_key) != float(young_modulus):
+-                    raise RuntimeError(f"Env was created with {env_kwargs=}, expected {cfg.stiffness_key}={float(young_modulus)}.")
++                expected = {**scene_kwargs, cfg.stiffness_key: float(young_modulus)}
++                if any(env_kwargs.get(key) != value for key, value in expected.items()):
++                    raise RuntimeError(f"Env was created with {env_kwargs=}, expected {expected}.")
+ 
+             results = workspace.test_agent(agent, cfg.num_trajectories)
+             episode_metrics = workspace.episode_metrics
+--- a/conf/stiffness_sweep.yaml
++++ b/conf/stiffness_sweep.yaml
+@@ -11,6 +11,10 @@
+ stiffness_key: gallbladder_young_modulus
+ young_moduli: [375, 750, 1500, 3000, 6000]
+ 
++# Fixed create_scene_kwargs for every env, besides the swept stiffness. E.g. for bimanual_tissue_manipulation
++# {tissue_mass: 50} makes gravity matter (the default mass 0.05 is negligible). Empty: the scene defaults.
++scene_kwargs: {}
++
+ # One evaluation per seed and Young's modulus. Do not use 0: the workspace treats seed 0 as "no seed" and picks a random one.
+ seeds: [1, 2, 3]
+ 
+--- a/scripts/plot_btm_stiffness_sweep.py
++++ b/scripts/plot_btm_stiffness_sweep.py
+@@ -39,6 +39,7 @@
+     parser.add_argument("--out-dir", required=True)
+     parser.add_argument("--reference-stiffness", type=float, default=90.0, help="default stiffness of the env, the training condition")
+     parser.add_argument("--strain-cap", type=float, default=None, help="default: p95 of the peak p99 strain at --reference-stiffness")
++    parser.add_argument("--label", default="bimanual_tissue_manipulation baseline", help="start of the figure title")
+     parser.add_argument("--diverged-strain", type=float, default=20.0, help="peak p99 strain above which an episode counts as diverged")
+     args = parser.parse_args()
+ 
+@@ -115,7 +116,7 @@
+     for ax in axes:
+         ax.axvline(args.reference_stiffness, color="#9b9a94", linestyle="--", linewidth=1)
+     axes[0].annotate("training stiffness", (args.reference_stiffness, 2), xytext=(4, 0), textcoords="offset points", fontsize=8, color=MUTED)
+-    fig.suptitle(f"bimanual_tissue_manipulation baseline: {int(summary.episodes.iloc[0])} episodes per stiffness", fontsize=10, color=MUTED)
++    fig.suptitle(f"{args.label}: {int(summary.episodes.iloc[0])} episodes per stiffness", fontsize=10, color=MUTED)
+     fig.tight_layout()
+     fig.savefig(out_dir / "stiffness_sweep.png", dpi=150)
+     print(f"Wrote {out_dir / 'stiffness_sweep.png'}")
+--- a/scripts/plot_btm_sweep_episodes.py
++++ b/scripts/plot_btm_sweep_episodes.py
+@@ -7,7 +7,7 @@
+ 
+ Writes to --out-dir:
+     peak_force_per_episode.png: shared log y axis, so the scaling of force with stiffness is visible
+-    peak_strain_per_episode.png: with the strain cap (p95 at --reference-stiffness, as in plot_btm_stiffness_sweep.py)
++    peak_strain_per_episode.png: with the strain cap (--strain-cap, or p95 at --reference-stiffness, as in plot_btm_stiffness_sweep.py)
+ 
+ Example:
+     python scripts/plot_btm_sweep_episodes.py --sweep-dir outputs/2026-11-05_BTM_stiffness_sweep --out-dir outputs/2026-11-05_BTM_stiffness_sweep/plots
+@@ -31,6 +31,8 @@
+     parser.add_argument("--out-dir", required=True)
+     parser.add_argument("--reference-stiffness", type=float, default=90.0)
+     parser.add_argument("--diverged-strain", type=float, default=20.0)
++    parser.add_argument("--strain-cap", type=float, default=None, help="default: p95 of the peak p99 strain at --reference-stiffness")
++    parser.add_argument("--label", default="bimanual_tissue_manipulation baseline", help="start of the figure title")
+     parser.add_argument("--strain-ceiling", type=float, default=8.0, help="top of the strain axis; diverged episodes are drawn here")
+     args = parser.parse_args()
+ 
+@@ -39,7 +41,7 @@
+     episodes = pd.read_csv(Path(args.sweep_dir) / "episodes.csv").rename(columns={"young_modulus": "stiffness"})
+     episodes["diverged"] = ~(episodes.peak_tissue_p99_strain <= args.diverged_strain)
+     reference = episodes[(episodes.stiffness == args.reference_stiffness) & ~episodes.diverged]
+-    strain_cap = float(np.percentile(reference.peak_tissue_p99_strain, 95))
++    strain_cap = args.strain_cap if args.strain_cap is not None else float(np.percentile(reference.peak_tissue_p99_strain, 95))
+ 
+     seeds = sorted(episodes.seed.unique())
+     per_seed = int(episodes.episode.max()) + 1
+@@ -100,7 +102,7 @@
+         handles.append(plt.Line2D([], [], color=INK, linestyle=":", linewidth=1.2))
+         labels.append(f"strain cap {strain_cap:.2f}")
+     fig.legend(handles, labels, loc="upper center", ncol=len(labels), frameon=False, fontsize=9, bbox_to_anchor=(0.5, 1.0))
+-    fig.suptitle(f"bimanual_tissue_manipulation baseline: {title.lower()}", fontsize=11, color=INK, y=1.04)
++    fig.suptitle(f"{args.label}: {title.lower()}", fontsize=11, color=INK, y=1.04)
+     fig.tight_layout()
+     fig.savefig(path, dpi=150, bbox_inches="tight")
+     plt.close(fig)

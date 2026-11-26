@@ -1,0 +1,66 @@
+# @package _global_
+# Version B of the stiffness conditioning plan: as train_prodmp_transformer_mixed_E (version A), but the policy also
+# observes log(Young's modulus) of the gallbladder, normalized to [-1, 1] over the training data.
+defaults:
+  - train_prodmp_transformer_mixed_E
+  - _self_
+
+wandb:
+  group: mpd-transformer-mixed-E-input
+
+# The lists are restated in full, because hydra replaces lists instead of appending to them
+dataset_config:
+  keys:
+    - phase
+    - gallbladder_state_normalized
+    - gripper_tpsda_state_action
+    - cauter_tpsd_state_action
+    - gripper_tpsda_velocity_action
+    - cauter_tpsd_velocity_action
+    - gripper_tpsda_state
+    - cauter_tpsd_state
+    - gripper_tpsda_velocity
+    - cauter_tpsd_velocity
+    - log_young_modulus
+  normalize_keys:
+    - gripper_tpsda_state_action
+    - cauter_tpsd_state_action
+    - gripper_tpsda_state
+    - cauter_tpsd_state
+    - log_young_modulus
+  scaler_values:
+    log_young_modulus:
+      min: null
+      max: null
+
+agent_config:
+  encoder_config:
+    network_configs:
+      - observation_key: phase
+        feature_size: null
+        network_config:
+          _target_: movement_primitive_diffusion.networks.layers.PassThrough
+      - observation_key: gallbladder_state_normalized
+        feature_size: null
+        network_config:
+          _target_: movement_primitive_diffusion.networks.layers.PassThrough
+      - observation_key: gripper_tpsda_state
+        feature_size: null
+        network_config:
+          _target_: movement_primitive_diffusion.networks.layers.PassThrough
+      - observation_key: gripper_tpsda_velocity
+        feature_size: null
+        network_config:
+          _target_: movement_primitive_diffusion.networks.layers.PassThrough
+      - observation_key: cauter_tpsd_state
+        feature_size: null
+        network_config:
+          _target_: movement_primitive_diffusion.networks.layers.PassThrough
+      - observation_key: cauter_tpsd_velocity
+        feature_size: null
+        network_config:
+          _target_: movement_primitive_diffusion.networks.layers.PassThrough
+      - observation_key: log_young_modulus
+        feature_size: null
+        network_config:
+          _target_: movement_primitive_diffusion.networks.layers.PassThrough

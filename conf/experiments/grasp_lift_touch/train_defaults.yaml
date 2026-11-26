@@ -8,7 +8,7 @@ defaults:
 performance_metric: success_rate # can be anything that is returned in the dict of workspace.test_agent(agent)
 performance_direction: max # {min, max}
 
-device: auto  # {auto, cpu, cuda}. auto will select cuda if available, cpu otherwise
+device: cuda  # {auto, cpu, cuda}. auto will select cuda if available, cpu otherwise
 
 t_obs: 3
 t_pred: 12

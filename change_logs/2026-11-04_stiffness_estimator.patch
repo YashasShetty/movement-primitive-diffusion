@@ -1,0 +1,457 @@
+diff --git a/movement_primitive_diffusion/utils/stiffness_estimator.py b/movement_primitive_diffusion/utils/stiffness_estimator.py
+new file mode 100644
+index 0000000..569f76a
+--- /dev/null
++++ b/movement_primitive_diffusion/utils/stiffness_estimator.py
+@@ -0,0 +1,59 @@
++import numpy as np
++
++from collections import deque
++from typing import Dict, Optional, Tuple
++
++
++class StiffnessEstimator:
++    """Estimates log(E) of the gallbladder from the last `window` steps of observations (version C).
++
++    Trained by scripts/train_stiffness_estimator.py, which saves an .npz with the MLP weights, the input and label
++    scaling and the feature layout. Inference is plain numpy, so it can run inside the env processes.
++
++    Per step, the features are the concatenation of `feature_keys` (unnormalized, as recorded by the compat layer).
++    The window is time-major and padded with its first step at the start of an episode.
++    The MLP outputs the mean and log variance of log(E).
++    """
++
++    def __init__(self, path: str, tracking_noise: float = 0.0, seed: Optional[int] = None):
++        data = np.load(path)
++        self.weights = [(data[f"weight_{index}"], data[f"bias_{index}"]) for index in range(int(data["num_layers"]))]
++        self.x_mean, self.x_std = data["x_mean"], data["x_std"]
++        self.y_mean, self.y_std = float(data["y_mean"]), float(data["y_std"])
++        self.window = int(data["window"])
++        self.feature_keys = [str(key) for key in data["feature_keys"]]
++        # Gaussian noise added to every gallbladder_state coordinate once per step, as a stand-in for tracking noise
++        self.tracking_noise = tracking_noise
++        self.rng = np.random.default_rng(seed)
++        self.history = deque(maxlen=self.window)
++
++    def reset(self) -> None:
++        self.history.clear()
++
++    def append(self, observation: Dict[str, np.ndarray]) -> None:
++        """Add one step. observation holds an unnormalized array for each of feature_keys."""
++        values = []
++        for key in self.feature_keys:
++            value = np.asarray(observation[key], dtype=np.float32).ravel()
++            if key == "gallbladder_state" and self.tracking_noise > 0:
++                value = value + self.rng.normal(0.0, self.tracking_noise, size=value.shape).astype(np.float32)
++            values.append(value)
++        self.history.append(np.concatenate(values))
++
++    def estimate(self) -> Tuple[float, float]:
++        """Mean and standard deviation of log(E) from the current history."""
++        steps = list(self.history)
++        steps = [steps[0]] * (self.window - len(steps)) + steps
++        mean, log_variance = self.predict(np.concatenate(steps)[None])
++        return float(mean[0]), float(np.exp(0.5 * log_variance[0]))
++
++    def predict(self, windows: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
++        """Mean and log variance of log(E) for a batch of flattened windows, shape (N, window * features)."""
++        x = (windows - self.x_mean) / self.x_std
++        for index, (weight, bias) in enumerate(self.weights):
++            x = x @ weight + bias
++            if index < len(self.weights) - 1:
++                x = np.maximum(x, 0.0)
++        mean = x[:, 0] * self.y_std + self.y_mean
++        log_variance = x[:, 1] + 2 * np.log(self.y_std)
++        return mean, log_variance
+diff --git a/movement_primitive_diffusion/workspaces/grasp_lift_touch/compat_layer.py b/movement_primitive_diffusion/workspaces/grasp_lift_touch/compat_layer.py
+index f33e4e0..4b51084 100644
+--- a/movement_primitive_diffusion/workspaces/grasp_lift_touch/compat_layer.py
++++ b/movement_primitive_diffusion/workspaces/grasp_lift_touch/compat_layer.py
+@@ -9,6 +9,7 @@ from typing import Dict, List, Tuple, Optional, Union
+ 
+ from movement_primitive_diffusion.datasets.scalers import denormalize, destandardize, normalize, standardize
+ from movement_primitive_diffusion.utils.helper import deque_to_array
++from movement_primitive_diffusion.utils.stiffness_estimator import StiffnessEstimator
+ 
+ from sofa_env.scenes.grasp_lift_touch.grasp_lift_touch_env import ActionType, GraspLiftTouchEnv, ObservationType, Phase, RenderMode
+ 
+@@ -30,6 +31,8 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
+         observed_young_modulus_scale: float = 1.0,
+         observed_young_modulus_value: Optional[float] = None,
+         observed_young_modulus_reveal_phase: Optional[int] = None,
++        young_modulus_estimator_path: Optional[str] = None,
++        young_modulus_estimator_noise: float = 0.0,
+         *args,
+         **kwargs,
+     ):
+@@ -69,6 +72,17 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
+         self.observed_young_modulus_reveal_phase = observed_young_modulus_reveal_phase
+         self.young_modulus_revealed = False
+ 
++        # Version C: the policy observes E as estimated from the tracking points (scripts/train_stiffness_estimator.py)
++        # instead of the true E. young_modulus_estimator_noise is Gaussian noise added to the tracking points the
++        # estimator sees (not the policy). A fixed observed_young_modulus_value with a reveal phase is observed before
++        # the estimate, e.g. as a prior during GRASP.
++        self.young_modulus_estimator = None
++        self.young_modulus_estimate = (float(np.log(1500.0)), float("inf"))
++        if young_modulus_estimator_path is not None:
++            self.young_modulus_estimator = StiffnessEstimator(young_modulus_estimator_path, young_modulus_estimator_noise, seed=seed)
++            if not set(self.young_modulus_estimator.feature_keys) <= {"gallbladder_state", "phase"}:
++                raise ValueError(f"The env only provides gallbladder_state and phase to the estimator, not {self.young_modulus_estimator.feature_keys}.")
++
+         self.previous_pos = None
+         self.time_step_counter = 0
+         self.rgb_image_size = rgb_image_size if isinstance(rgb_image_size[0], int) else rgb_image_size[0]
+@@ -178,6 +192,10 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
+ 
+         self.observation_buffer["time"].append(np.array([self.time_step_counter * self.dt], dtype=np.float32))
+ 
++        if self.young_modulus_estimator is not None:
++            self.young_modulus_estimator.append({"gallbladder_state": gallbladder_state, "phase": [self.active_phase.value]})
++            self.young_modulus_estimate = self.young_modulus_estimator.estimate()
++
+         # Stiffness of this env, for policies conditioned on it (see scripts/build_conditioned_dataset.py)
+         self.observation_buffer["log_young_modulus"].append(np.array([np.log(self.observed_young_modulus)], dtype=np.float32))
+ 
+@@ -192,13 +210,15 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
+ 
+     @property
+     def observed_young_modulus(self) -> float:
+-        """The E the policy observes: the true E unless overridden by the observed_young_modulus_* arguments."""
++        """The E the policy observes: the true E unless overridden by the observed_young_modulus_* arguments or the estimator."""
+         true_young_modulus = self.create_scene_kwargs.get("gallbladder_young_modulus", 1500.0)
+         if self.observed_young_modulus_reveal_phase is not None and self.active_phase.value >= self.observed_young_modulus_reveal_phase:
+             # Stays revealed for the rest of the episode, also if the phase falls back after a lost grasp
+             self.young_modulus_revealed = True
+         if self.observed_young_modulus_value is not None and not self.young_modulus_revealed:
+             return self.observed_young_modulus_value
++        if self.young_modulus_estimator is not None:
++            return float(np.exp(self.young_modulus_estimate[0]))
+         return true_young_modulus * self.observed_young_modulus_scale
+ 
+     def get_observation_dict(self) -> Dict[str, np.ndarray]:
+@@ -254,6 +274,7 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
+ 
+         # Update the observation buffer
+         self.update_observation_buffer()
++        info["observed_young_modulus"] = self.observed_young_modulus
+ 
+         # Check if the time limit has been reached
+         if self.time_limit is not None:
+@@ -296,6 +317,7 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
+         # Not part of the demonstrations. Zero at reset, where there is no info dict yet.
+         info = info or {}
+         self.recorded_trajectory["young_modulus"].append([self.create_scene_kwargs.get("gallbladder_young_modulus", 1500.0)])
++        self.recorded_trajectory["observed_young_modulus"].append([self.observed_young_modulus])
+         self.recorded_trajectory["gallbladder_p99_strain"].append([info.get("gallbladder_p99_strain", 0.0)])
+         self.recorded_trajectory["gallbladder_max_strain"].append([info.get("gallbladder_max_strain", 0.0)])
+         self.recorded_trajectory["distance_cauter_target"].append([info.get("distance_cauter_target", self.reward_features["distance_cauter_target"])])
+@@ -314,6 +336,8 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
+     def reset(self, *args, **kwargs):
+         self.time_step_counter = 0
+         self.young_modulus_revealed = False
++        if self.young_modulus_estimator is not None:
++            self.young_modulus_estimator.reset()
+         reset_results = super().reset(*args, **kwargs)
+ 
+         # Fill observation buffer with initial values
+diff --git a/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py b/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py
+index 07a46e0..f31cdb8 100644
+--- a/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py
++++ b/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py
+@@ -90,6 +90,7 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+                     self.hook_values["gallbladder_max_strains"][trajectory_index, time_step] = info["gallbladder_max_strain"][env_index]
+                     self.hook_values["gallbladder_p99_strains"][trajectory_index, time_step] = info["gallbladder_p99_strain"][env_index]
+                     self.hook_values["phases"][trajectory_index, time_step] = info["final_phase"][env_index]
++                    self.hook_values["observed_young_moduli"][trajectory_index, time_step] = info["observed_young_modulus"][env_index]
+                     self.hook_values["cauter_target_distances"][trajectory_index, time_step] = info["distance_cauter_target"][env_index]
+                     self.hook_values["cauter_gallbladder_contacts"][trajectory_index, time_step] = info["collision_cauter_gallbladder"][env_index]
+                     self.hook_values["cauter_liver_contacts"][trajectory_index, time_step] = info["collision_cauter_liver"][env_index]
+@@ -171,6 +172,7 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+             "gallbladder_max_strains": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "gallbladder_p99_strains": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "phases": np.nan * np.ones((num_trajectories, self.time_limit)),
++            "observed_young_moduli": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "cauter_target_distances": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "cauter_gallbladder_contacts": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "cauter_liver_contacts": np.nan * np.ones((num_trajectories, self.time_limit)),
+@@ -268,6 +270,9 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+             "mean_tool_jerk": np.nanmean(tool_jerk, axis=-1),
+             "tissue_forces": tissue_forces.copy(),
+             "gallbladder_strains": gallbladder_max_strains.copy(),
++            "phases": self.hook_values["phases"].copy(),
++            # What the policy observed as E after every step (the true E, or e.g. the estimate of version C)
++            "observed_young_moduli": self.hook_values["observed_young_moduli"].copy(),
+             **self.touch_phase_metrics(),
+         }
+ 
+@@ -296,6 +301,8 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+         with np.errstate(all="ignore"):
+             return {
+                 "first_touch_step": first_touch_step,
++                "observed_young_modulus_at_first_touch": self.value_at_step(self.hook_values["observed_young_moduli"], first_touch_step),
++                "observed_young_modulus_at_first_lift": self.value_at_step(self.hook_values["observed_young_moduli"], np.where((phases >= 1).any(axis=1), np.argmax(phases >= 1, axis=1), np.nan)),
+                 "steps_in_touch": np.sum(in_touch, axis=1).astype(float),
+                 # How often TOUCH was entered: more than 1 means the target was lost from view (or the overlap grew) in between
+                 "touch_entries": np.sum(in_touch & (previous_phases != 2) & valid, axis=1).astype(float),
+@@ -309,6 +316,12 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+                 "cauter_limit_violations_in_touch": sum_in_touch("cauter_limit_violations"),
+             }
+ 
++    @staticmethod
++    def value_at_step(values: np.ndarray, steps: np.ndarray) -> np.ndarray:
++        """values[i, steps[i]] per episode, NaN where steps[i] is NaN."""
++        indices = np.nan_to_num(steps).astype(int)
++        return np.where(np.isnan(steps), np.nan, values[np.arange(len(values)), indices])
++
+     def get_result_dict_keys(self) -> List[str]:
+         keys = super().get_result_dict_keys() + [
+             "mean_episode_length",
+diff --git a/scripts/stiffness_sweep.py b/scripts/stiffness_sweep.py
+index 9893faf..994481e 100644
+--- a/scripts/stiffness_sweep.py
++++ b/scripts/stiffness_sweep.py
+@@ -23,6 +23,7 @@ def main(cfg: DictConfig) -> None:
+         episodes.csv: one row per episode with success, peak force, peak displacement, etc.
+         tissue_forces.npz: the force on the gallbladder at every step of every episode (NaN after the episode ended).
+         gallbladder_strains.npz: the largest edge strain of the gallbladder at every step of every episode (NaN after the episode ended).
++        phases.npz, observed_young_moduli.npz: the phase and the E the policy observed, at every step (same layout).
+     """
+     output_dir = Path(hydra.core.hydra_config.HydraConfig.get().runtime.output_dir)
+ 
+@@ -51,6 +52,8 @@ def main(cfg: DictConfig) -> None:
+     episode_rows = []
+     tissue_forces = {}
+     gallbladder_strains = {}
++    phases = {}
++    observed_young_moduli = {}
+ 
+     for young_modulus in cfg.young_moduli:
+         for seed in cfg.seeds:
+@@ -79,12 +82,16 @@ def main(cfg: DictConfig) -> None:
+                 episode_rows.append(row)
+             tissue_forces[f"E{young_modulus}_seed{seed}"] = episode_metrics["tissue_forces"]
+             gallbladder_strains[f"E{young_modulus}_seed{seed}"] = episode_metrics["gallbladder_strains"]
++            phases[f"E{young_modulus}_seed{seed}"] = episode_metrics["phases"]
++            observed_young_moduli[f"E{young_modulus}_seed{seed}"] = episode_metrics["observed_young_moduli"]
+ 
+             # Write after every evaluation, so a crash keeps the results so far
+             write_csv(output_dir / "summary.csv", summary_rows)
+             write_csv(output_dir / "episodes.csv", episode_rows)
+             np.savez_compressed(output_dir / "tissue_forces.npz", **tissue_forces)
+             np.savez_compressed(output_dir / "gallbladder_strains.npz", **gallbladder_strains)
++            np.savez_compressed(output_dir / "phases.npz", **phases)
++            np.savez_compressed(output_dir / "observed_young_moduli.npz", **observed_young_moduli)
+ 
+     log.info(f"Results written to {output_dir}")
+ 
+diff --git a/scripts/train_stiffness_estimator.py b/scripts/train_stiffness_estimator.py
+new file mode 100644
+index 0000000..5cb558f
+--- /dev/null
++++ b/scripts/train_stiffness_estimator.py
+@@ -0,0 +1,204 @@
++"""Train the stiffness estimator of version C: log(E) from the last K steps of gallbladder tracking points and phase.
++
++Builds on scripts/stiffness_estimator_feasibility.py (same data loading, windows and error factor). Differences:
++    - The MLP outputs a mean and a log variance of log(E), trained with the Gaussian negative log likelihood.
++    - Tracking noise is drawn anew for every training batch instead of once, so the model does not memorize it.
++      Val and test windows get noise drawn once per step, as the env does at run time.
++    - Episodes are split per rollout directory, so every source (e.g. baseline and B rollouts) is in every split.
++    - The model is saved as an .npz for movement_primitive_diffusion.utils.stiffness_estimator.StiffnessEstimator,
++      which the grasp_lift_touch compat layer loads with young_modulus_estimator_path.
++
++Writes to --out-dir:
++    estimator.npz: the model
++    results.csv: error statistics per rollout directory and evaluation point, on the test episodes
++    error_vs_step.png: median error factor and median predicted std (as a factor) around the phase changes
++
++Example:
++    python scripts/train_stiffness_estimator.py \
++        --rollout-dirs data/grasp_lift_touch_rollouts/wide_150_15000_seed100 data/grasp_lift_touch_rollouts/B_last_wide_150_15000_seed101 \
++        --out-dir outputs/2026-11-04_stiffness_estimator
++"""
++
++import argparse
++
++import matplotlib.pyplot as plt
++import numpy as np
++import pandas as pd
++import torch
++
++from pathlib import Path
++
++from stiffness_estimator_feasibility import COLORS, MARKERS, evaluation_points, load_episodes, make_windows, summarize
++from movement_primitive_diffusion.utils.stiffness_estimator import StiffnessEstimator
++
++
++def main() -> None:
++    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    parser.add_argument("--rollout-dirs", nargs="+", required=True)
++    parser.add_argument("--out-dir", required=True)
++    parser.add_argument("--feature-keys", nargs="+", default=["gallbladder_state", "phase"])
++    parser.add_argument("--window", type=int, default=30, help="history length K in steps")
++    parser.add_argument("--noise", type=float, default=2.0, help="tracking point noise std, sim units")
++    parser.add_argument("--stride", type=int, default=2, help="use every n-th step as a window end")
++    parser.add_argument("--epochs", type=int, default=80)
++    parser.add_argument("--seed", type=int, default=0)
++    args = parser.parse_args()
++
++    device = "cuda" if torch.cuda.is_available() else "cpu"
++    out_dir = Path(args.out_dir)
++    out_dir.mkdir(parents=True, exist_ok=True)
++
++    # Split by episode, within each rollout directory: 70% train, 15% val (model selection), 15% test (reported)
++    rng = np.random.default_rng(args.seed)
++    splits = {"train": [], "val": [], "test": []}
++    for rollout_dir in args.rollout_dirs:
++        episodes = load_episodes([rollout_dir])
++        for episode in episodes:
++            episode["source"] = Path(rollout_dir).name
++        order = rng.permutation(len(episodes))
++        n_train, n_val = int(0.7 * len(order)), int(0.15 * len(order))
++        splits["train"] += [episodes[i] for i in order[:n_train]]
++        splits["val"] += [episodes[i] for i in order[n_train : n_train + n_val]]
++        splits["test"] += [episodes[i] for i in order[n_train + n_val :]]
++    print(", ".join(f"{name} {len(episodes)}" for name, episodes in splits.items()) + f" episodes, device {device}")
++
++    # Columns of a flattened window that are tracking point coordinates (noise is added to these)
++    step_sizes = [splits["train"][0][key].shape[1] for key in args.feature_keys]
++    step_mask = np.concatenate([np.full(size, key == "gallbladder_state") for key, size in zip(args.feature_keys, step_sizes)])
++    noise_mask = torch.as_tensor(np.tile(step_mask, args.window), device=device, dtype=torch.float32)
++
++    x_train, y_train = make_windows(splits["train"], args.feature_keys, args.window, 0.0, args.stride, rng)[:2]
++    x_val, y_val = make_windows(splits["val"], args.feature_keys, args.window, args.noise, args.stride, rng)[:2]
++    x_test, y_test, steps, phases, episode_indices = make_windows(splits["test"], args.feature_keys, args.window, args.noise, args.stride, rng)
++
++    # Input scaling from the noisy training distribution, so it matches what the model sees
++    x_mean = x_train.mean(0)
++    x_std = (np.sqrt(x_train.var(0) + args.noise**2 * np.tile(step_mask, args.window)) + 1e-6).astype(np.float32)
++    y_mean, y_std = float(y_train.mean()), float(y_train.std())
++
++    torch.manual_seed(args.seed)
++    a = torch.as_tensor(x_train, device=device)
++    b = torch.as_tensor((x_val - x_mean) / x_std, device=device)
++    x_mean_t, x_std_t = torch.as_tensor(x_mean, device=device), torch.as_tensor(x_std, device=device)
++    ya = torch.as_tensor((y_train - y_mean) / y_std, device=device)
++    yb = torch.as_tensor((y_val - y_mean) / y_std, device=device)
++
++    model = torch.nn.Sequential(torch.nn.Linear(a.shape[1], 256), torch.nn.ReLU(), torch.nn.Linear(256, 256), torch.nn.ReLU(), torch.nn.Linear(256, 2)).to(device)
++    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
++
++    def nll(output, target):
++        return torch.nn.functional.gaussian_nll_loss(output[:, 0], target, output[:, 1].clamp(-12, 6).exp())
++
++    best = (float("inf"), None, -1)
++    for epoch in range(args.epochs):
++        model.train()
++        for batch in torch.randperm(len(a), device=device).split(512):
++            x = a[batch] + args.noise * torch.randn_like(a[batch]) * noise_mask
++            optimizer.zero_grad()
++            loss = nll(model((x - x_mean_t) / x_std_t), ya[batch])
++            loss.backward()
++            optimizer.step()
++        model.eval()
++        with torch.no_grad():
++            val_loss = nll(model(b), yb).item()
++        if val_loss < best[0]:
++            best = (val_loss, {key: value.clone() for key, value in model.state_dict().items()}, epoch)
++    model.load_state_dict(best[1])
++    print(f"best epoch {best[2]}, val NLL {best[0]:.3f}")
++
++    # Save for StiffnessEstimator
++    linear_layers = [layer for layer in model if isinstance(layer, torch.nn.Linear)]
++    arrays = {f"weight_{index}": layer.weight.detach().cpu().numpy().T for index, layer in enumerate(linear_layers)}
++    arrays.update({f"bias_{index}": layer.bias.detach().cpu().numpy() for index, layer in enumerate(linear_layers)})
++    np.savez(
++        out_dir / "estimator.npz",
++        num_layers=len(linear_layers),
++        x_mean=x_mean,
++        x_std=x_std,
++        y_mean=y_mean,
++        y_std=y_std,
++        window=args.window,
++        feature_keys=np.array(args.feature_keys),
++        training_noise=args.noise,
++        training_log_young_modulus_range=np.array([y_train.min(), y_train.max()]),
++        **arrays,
++    )
++
++    # Evaluate the saved numpy model, so the env's code path is the one tested
++    estimator = StiffnessEstimator(str(out_dir / "estimator.npz"))
++    mean, log_variance = estimator.predict(x_test)
++    with torch.no_grad():
++        torch_mean = model(torch.as_tensor((x_test - x_mean) / x_std, device=device))[:, 0].cpu().numpy() * y_std + y_mean
++    print(f"numpy vs torch: max difference of the mean {np.abs(mean - torch_mean).max():.2e}")
++    errors, std = mean - y_test, np.exp(0.5 * log_variance)
++
++    masks = evaluation_points(steps, phases, episode_indices, splits["test"])
++    sources = np.array([splits["test"][index]["source"] for index in episode_indices])
++    rows = []
++    for source in ["all"] + list(dict.fromkeys(sources)):
++        in_source = np.ones(len(sources), dtype=bool) if source == "all" else sources == source
++        for point, mask in masks.items():
++            selected = mask & in_source
++            rows.append(
++                {
++                    "source": source,
++                    "point": point,
++                    **summarize(errors[selected]),
++                    "median_predicted_std_factor": float(np.median(np.exp(std[selected]))),
++                    # Calibration: share of windows whose error is within 1 and 2 predicted std (68% and 95% if calibrated)
++                    "within_1_std": float(np.mean(np.abs(errors[selected]) <= std[selected])),
++                    "within_2_std": float(np.mean(np.abs(errors[selected]) <= 2 * std[selected])),
++                }
++            )
++    results = pd.DataFrame(rows)
++    results.to_csv(out_dir / "results.csv", index=False)
++    with pd.option_context("display.width", 200, "display.max_columns", 20):
++        print(results.round(3).to_string(index=False))
++
++    plot_error_vs_step(errors, std, steps, episode_indices, splits["test"], sources, args, out_dir)
++
++
++def plot_error_vs_step(errors, std, steps, episode_indices, episodes, sources, args, out_dir: Path) -> None:
++    """Median error factor (solid) and median predicted std factor (dashed) vs steps relative to the first LIFT and first TOUCH step, per source."""
++    fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), sharey=True)
++    for ax, (event, phase_value) in zip(axes, [("first LIFT", 1), ("first TOUCH", 2)]):
++        for index, source in enumerate(dict.fromkeys(sources)):
++            offsets, factors, std_factors = [], [], []
++            for episode_index, episode in enumerate(episodes):
++                phase = episode["phase"][:, 0]
++                if episode["source"] != source or not (phase >= phase_value).any():
++                    continue
++                mask = episode_indices == episode_index
++                offsets.append(steps[mask] - int(np.argmax(phase >= phase_value)))
++                factors.append(np.exp(np.abs(errors[mask])))
++                std_factors.append(np.exp(std[mask]))
++            offsets, factors, std_factors = np.concatenate(offsets), np.concatenate(factors), np.concatenate(std_factors)
++            centers, medians, std_medians = [], [], []
++            for low in np.arange(-100, 100, 10):
++                in_bin = (offsets >= low) & (offsets < low + 10)
++                if in_bin.sum() >= 20:
++                    centers.append(low + 5)
++                    medians.append(np.median(factors[in_bin]))
++                    std_medians.append(np.median(std_factors[in_bin]))
++            ax.plot(centers, medians, color=COLORS[index], marker=MARKERS[index], linewidth=2, markersize=6, label=f"{source}: error")
++            ax.plot(centers, std_medians, color=COLORS[index], linestyle="--", linewidth=1.5, label=f"{source}: predicted std")
++        ax.axvline(0, color="#6b6a64", linestyle="--", linewidth=1)
++        ax.axhline(1.5, color="#6b6a64", linestyle=":", linewidth=1)
++        ax.annotate("×1.5", (-100, 1.5), xytext=(2, 3), textcoords="offset points", fontsize=9, color="#3d3d3a")
++        ax.set_title(f"Steps relative to the {event} step", fontsize=11, color="#1f1f1d")
++        ax.set_xlabel("step − event step", color="#3d3d3a")
++        ax.grid(True, color="#e0dfd9", linewidth=0.8)
++        ax.set_axisbelow(True)
++        for spine in ("top", "right"):
++            ax.spines[spine].set_visible(False)
++    axes[0].set_ylabel("median factor, exp(|Δ log E|) or exp(std)", color="#3d3d3a")
++    axes[0].set_ylim(bottom=1)
++    axes[0].legend(frameon=False, fontsize=8)
++    fig.suptitle(f"Estimator on test episodes: K = {args.window}, tracking noise σ = {args.noise}", fontsize=10, color="#3d3d3a")
++    fig.tight_layout()
++    fig.savefig(out_dir / "error_vs_step.png", dpi=150)
++    print(f"Wrote {out_dir / 'error_vs_step.png'}")
++
++
++if __name__ == "__main__":
++    main()

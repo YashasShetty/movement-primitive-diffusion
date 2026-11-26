@@ -1,0 +1,77 @@
+--- a/sofa_env/scenes/bimanual_tissue_manipulation/sofa_objects/tissue.py
++++ b/sofa_env/scenes/bimanual_tissue_manipulation/sofa_objects/tissue.py
+@@ -45,6 +45,9 @@
+         total_mass: float = 0.03,
+         stiffness: float = 90.0,
+         damping: float = 0.3,
++        material: str = "spring",
++        young_modulus: float = 38.0,
++        poisson_ratio: float = 0.45,
+         animation_loop_type: AnimationLoopType = AnimationLoopType.DEFAULT,
+         add_solver_func: Callable = add_solver,
+         texture_file_path: Optional[Union[str, Path]] = None,
+@@ -112,11 +115,25 @@
+         self.mechanical_object = self.node.addObject("MechanicalObject", template="Vec3d")
+         self.mass_node = self.node.addObject("UniformMass", totalMass=total_mass)
+ 
+-        self.tissue_spring_force_field_node = self.node.addObject(
+-            "MeshSpringForceField",
+-            trianglesStiffness=stiffness,
+-            trianglesDamping=damping,
+-        )
++        # Elastic model of the tissue:
++        #   "spring": springs on the triangle edges (stiffness, damping), the original model
++        #   "fem": linear elastic membrane of co-rotational triangles (young_modulus, poisson_ratio). Its force matches
++        #       the springs' at stiffness 90 for young_modulus about 38 (2026-11-07_btm_fem_prototype.py).
++        if material == "spring":
++            self.tissue_spring_force_field_node = self.node.addObject(
++                "MeshSpringForceField",
++                trianglesStiffness=stiffness,
++                trianglesDamping=damping,
++            )
++        elif material == "fem":
++            self.tissue_spring_force_field_node = self.node.addObject(
++                "TriangularFEMForceFieldOptim",
++                youngModulus=young_modulus,
++                poissonRatio=poisson_ratio,
++            )
++        else:
++            raise ValueError(f"material must be 'spring' or 'fem', got {material=}")
++        self.material = material
+ 
+         if animation_loop_type == AnimationLoopType.FREEMOTION:
+             self.constraint_correction = self.node.addObject(self.constraint_correction_type.value)
+--- a/sofa_env/scenes/bimanual_tissue_manipulation/scene_description.py
++++ b/sofa_env/scenes/bimanual_tissue_manipulation/scene_description.py
+@@ -40,6 +40,9 @@
+     tissue_grid_resolution: int = 40,
+     tissue_visual_resolution: int = 100,
+     tissue_stiffness: float = 90.0,
++    tissue_material: str = "spring",
++    tissue_young_modulus: float = 38.0,
++    tissue_poisson_ratio: float = 0.45,
+ ) -> Dict:
+     """Creates the scene of the BimanualTissueManipulationEnv.
+ 
+@@ -54,7 +57,10 @@
+         tissue_mass (float): Mass of the tissue. Defaults to 0.03.
+         tissue_grid_resolution (int): Resolution of the tissue. Defaults to 20.
+         tissue_visual_resolution (int): Visual resolution of the tissue . Defaults to 30.
+-        tissue_stiffness (float): Stiffness of the tissue's triangle springs (MeshSpringForceField). Higher values make the tissue stiffer.
++        tissue_stiffness (float): Stiffness of the tissue's triangle springs (MeshSpringForceField). Higher values make the tissue stiffer. Used if tissue_material is "spring".
++        tissue_material (str): "spring" (triangle springs, the default) or "fem" (linear elastic FEM membrane, TriangularFEMForceFieldOptim).
++        tissue_young_modulus (float): Young's modulus of the FEM membrane. Used if tissue_material is "fem". About 38 matches the force of the springs at stiffness 90.
++        tissue_poisson_ratio (float): Poisson's ratio of the FEM membrane. Used if tissue_material is "fem".
+ 
+     Returns:
+         scene_creation_result = {
+@@ -156,6 +162,9 @@
+         collision_group=1,
+         total_mass=tissue_mass,
+         stiffness=tissue_stiffness,
++        material=tissue_material,
++        young_modulus=tissue_young_modulus,
++        poisson_ratio=tissue_poisson_ratio,
+     )
+ 
+     # Fix bottom edge

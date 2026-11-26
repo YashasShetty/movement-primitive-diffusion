@@ -1,0 +1,26 @@
+config: ???
+weights: ???
+# For example (grasp_lift_touch run from 2026-10-17, best model at epoch 2700):
+# config: outputs/2026-10-17/14-50-35/.hydra/config.yaml
+# weights: wandb/offline-run-20261017_145215-qw2keiph/files/best_model.pth
+# NOTE: config is the hydra config of the training run (outputs/<date>/<time>/.hydra/config.yaml), not a wandb config.
+
+# Stiffness values to evaluate, set as create_scene_kwargs[stiffness_key] of every env. For grasp_lift_touch these
+# are Young's moduli of the gallbladder (the training data used 1500). For bimanual_tissue_manipulation, set
+# stiffness_key=tissue_stiffness: the spring stiffness of the tissue (default 90).
+stiffness_key: gallbladder_young_modulus
+young_moduli: [375, 750, 1500, 3000, 6000]
+
+# Fixed create_scene_kwargs for every env, besides the swept stiffness. E.g. for bimanual_tissue_manipulation
+# {tissue_mass: 50} makes gravity matter (the default mass 0.05 is negligible). Empty: the scene defaults.
+scene_kwargs: {}
+
+# One evaluation per seed and Young's modulus. Do not use 0: the workspace treats seed 0 as "no seed" and picks a random one.
+seeds: [1, 2, 3]
+
+# bimanual_tissue_manipulation: -1 evaluates on the target positions of all validation demos (as in training)
+num_trajectories: 50
+num_parallel_envs: 15
+
+# Merged into the training config, e.g. to change the sampler. Empty by default to evaluate exactly like during training.
+to_change: {}

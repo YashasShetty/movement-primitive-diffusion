@@ -1,0 +1,388 @@
+diff --git a/movement_primitive_diffusion/workspaces/grasp_lift_touch/compat_layer.py b/movement_primitive_diffusion/workspaces/grasp_lift_touch/compat_layer.py
+index d5a497f..c081ea0 100644
+--- a/movement_primitive_diffusion/workspaces/grasp_lift_touch/compat_layer.py
++++ b/movement_primitive_diffusion/workspaces/grasp_lift_touch/compat_layer.py
+@@ -22,9 +22,11 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
+         rgb_image_size: Union[Tuple[int, int], List[Tuple[int, int]]],
+         rgb_image_crop_size: Union[Tuple[int, int], List[Tuple[int, int]]],
+         time_limit: Optional[int] = None,
+-        seed: Optional[int] = None,  # NOTE: Unused
++        seed: Optional[int] = None,  # NOTE: Not a random seed. The vector workspace passes the env's index here.
+         with_rgb_images: bool = False,
+         calculate_accelerations: bool = True,
++        young_modulus_per_env: Optional[List[float]] = None,
++        record_trajectory: bool = False,
+         *args,
+         **kwargs,
+     ):
+@@ -41,8 +43,18 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
+         if kwargs.get("create_scene_kwargs") is not None:
+             kwargs["create_scene_kwargs"] = OmegaConf.to_container(kwargs["create_scene_kwargs"], resolve=True)
+ 
++        # One gallbladder stiffness per env of the vector workspace, picked by the env's index (passed as seed)
++        if young_modulus_per_env is not None:
++            kwargs["create_scene_kwargs"] = kwargs.get("create_scene_kwargs") or {}
++            kwargs["create_scene_kwargs"]["gallbladder_young_modulus"] = float(young_modulus_per_env[seed])
++
+         super().__init__(*args, **kwargs)
+ 
++        # If True, the unnormalized states of every episode are kept in self.recorded_trajectory (see record_step)
++        self.record_trajectory = record_trajectory
++        self.recorded_trajectory = defaultdict(list)
++        self.recording_active = False
++
+         self.previous_pos = None
+         self.time_step_counter = 0
+         self.rgb_image_size = rgb_image_size if isinstance(rgb_image_size[0], int) else rgb_image_size[0]
+@@ -220,8 +232,57 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
+             if self.time_step_counter >= self.time_limit:
+                 truncated = True
+ 
++        # The vector workspace keeps stepping envs whose episode is over, so recording stops at the first done
++        if self.record_trajectory and self.recording_active:
++            self.recorded_trajectory["action"].append(action.copy())
++            self.record_step(info)
++            if terminated or truncated:
++                self.recording_active = False
++
+         return observation, reward, terminated, truncated, info
+ 
++    def record_step(self, info: Optional[dict] = None) -> None:
++        """Append the current unnormalized state to self.recorded_trajectory, with the same keys and conventions as the demonstrations in data/grasp_lift_touch."""
++        gripper_state = self.gripper.articulated_state.copy()
++        cauter_state = self.cauter.ptsd_state.copy()
++        if len(self.recorded_trajectory["gripper_tpsda_state"]) == 0:
++            gripper_velocity = np.zeros_like(gripper_state)
++            cauter_velocity = np.zeros_like(cauter_state)
++        else:
++            gripper_velocity = (gripper_state - self.recorded_trajectory["gripper_tpsda_state"][-1]) / self.dt
++            cauter_velocity = (cauter_state - self.recorded_trajectory["cauter_tpsd_state"][-1]) / self.dt
++
++        self.recorded_trajectory["gripper_tpsda_state"].append(gripper_state)
++        self.recorded_trajectory["cauter_tpsd_state"].append(cauter_state)
++        self.recorded_trajectory["gripper_tpsda_velocity"].append(gripper_velocity)
++        self.recorded_trajectory["cauter_tpsd_velocity"].append(cauter_velocity)
++        self.recorded_trajectory["gripper_pose"].append(self.gripper.get_pose().copy())
++        self.recorded_trajectory["cauter_pose"].append(self.cauter.get_pose().copy())
++
++        gallbladder_state = self.gallbladder_surface_mechanical_object.position.array()[self.gallbladder_tracking_indices].copy()
++        self.recorded_trajectory["gallbladder_state"].append(gallbladder_state.ravel())
++        self.recorded_trajectory["gallbladder_state_normalized"].append(normalize(gallbladder_state, self.extra_scaler_values["gallbladder_state"], self.normalize_symmetrically).ravel())
++        self.recorded_trajectory["phase"].append([self.active_phase.value])
++        self.recorded_trajectory["time"].append((len(self.recorded_trajectory["time"])) * self.dt)
++
++        # Not part of the demonstrations. Zero at reset, where there is no info dict yet.
++        info = info or {}
++        self.recorded_trajectory["young_modulus"].append([self.create_scene_kwargs.get("gallbladder_young_modulus", 1500.0)])
++        self.recorded_trajectory["gallbladder_p99_strain"].append([info.get("gallbladder_p99_strain", 0.0)])
++        self.recorded_trajectory["gallbladder_max_strain"].append([info.get("gallbladder_max_strain", 0.0)])
++        self.recorded_trajectory["distance_cauter_target"].append([info.get("distance_cauter_target", self.reward_features["distance_cauter_target"])])
++
++    def get_recorded_trajectory(self) -> Dict[str, np.ndarray]:
++        """Arrays of the last recorded episode, with T + 1 states (reset and after every step) and T actions.
++
++        As in the demonstrations, the *_action keys are the next state: state_action[t] = state[t + 1], and the last
++        entry repeats the last state.
++        """
++        trajectory = {key: np.array(value) for key, value in self.recorded_trajectory.items()}
++        for key in ["gripper_tpsda_state", "cauter_tpsd_state", "gripper_tpsda_velocity", "cauter_tpsd_velocity"]:
++            trajectory[f"{key}_action"] = np.concatenate([trajectory[key][1:], trajectory[key][-1:]], axis=0)
++        return trajectory
++
+     def reset(self, *args, **kwargs):
+         self.time_step_counter = 0
+         reset_results = super().reset(*args, **kwargs)
+@@ -233,6 +294,11 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
+         if self.calculate_accelerations:
+             self.previous_tissue_velocity = self.gallbladder.get_tissue_velocities().copy()
+ 
++        if self.record_trajectory:
++            self.recorded_trajectory = defaultdict(list)
++            self.recording_active = True
++            self.record_step()
++
+         return reset_results
+ 
+ 
+diff --git a/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py b/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py
+index 8163050..07a46e0 100644
+--- a/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py
++++ b/movement_primitive_diffusion/workspaces/grasp_lift_touch/grasp_lift_touch_vector_workspace.py
+@@ -1,6 +1,8 @@
++import json
+ import numpy as np
+ 
+-from omegaconf import DictConfig
++from omegaconf import DictConfig, OmegaConf
++from pathlib import Path
+ from typing import List, Optional, Dict
+ 
+ from movement_primitive_diffusion.agents.base_agent import BaseAgent
+@@ -47,6 +49,13 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+         # Per-episode values of the last test_agent call (kept out of the result dict, which only holds scalars for wandb)
+         self.episode_metrics: Dict[str, np.ndarray] = {}
+ 
++        # If set (and the envs were created with record_trajectory=True), every episode of test_agent is written to this
++        # directory as a trajectory in the same format as data/grasp_lift_touch. recording_metadata is added to each
++        # metadata.json, and recorded_episodes gets one row per written episode.
++        self.trajectory_recording_dir: Optional[Path] = None
++        self.recording_metadata: Dict = {}
++        self.recorded_episodes: List[Dict] = []
++
+     def reset_env(self, caller_locals: Dict) -> np.ndarray:
+         # We initialize this list with None because we might have fewer trajectories left than we have parallel envs
+         seeds = [None] * self.num_parallel_envs
+@@ -80,6 +89,11 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+                     self.hook_values["gallbladder_displacements"][trajectory_index, time_step] = info["gallbladder_max_displacement"][env_index]
+                     self.hook_values["gallbladder_max_strains"][trajectory_index, time_step] = info["gallbladder_max_strain"][env_index]
+                     self.hook_values["gallbladder_p99_strains"][trajectory_index, time_step] = info["gallbladder_p99_strain"][env_index]
++                    self.hook_values["phases"][trajectory_index, time_step] = info["final_phase"][env_index]
++                    self.hook_values["cauter_target_distances"][trajectory_index, time_step] = info["distance_cauter_target"][env_index]
++                    self.hook_values["cauter_gallbladder_contacts"][trajectory_index, time_step] = info["collision_cauter_gallbladder"][env_index]
++                    self.hook_values["cauter_liver_contacts"][trajectory_index, time_step] = info["collision_cauter_liver"][env_index]
++                    self.hook_values["cauter_limit_violations"][trajectory_index, time_step] = info["cauter_action_violated_state_limits"][env_index] or info["cauter_action_violated_cartesian_workspace"][env_index]
+                     self.hook_values["collisions"][trajectory_index, time_step] = info["collision_cauter_gripper"][env_index] + info["collision_cauter_gallbladder"][env_index] + info["collision_cauter_liver"][env_index] + info["collision_gripper_liver"][env_index]
+                     self.hook_values["tool_positions"][trajectory_index, time_step] = caller_locals["env_info"]["tool_positions"][env_index]
+ 
+@@ -95,6 +109,50 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+                 self.hook_values["final_phase"][trajectory_index] = caller_locals["env_info"]["final_phase"][env_index]
+                 self.hook_values["successful"][trajectory_index] = caller_locals["successful_buffer"][env_index]
+ 
++        if self.trajectory_recording_dir is not None:
++            self.write_recorded_trajectories(caller_locals)
++
++    def write_recorded_trajectories(self, caller_locals: Dict) -> None:
++        """Write the episodes the envs recorded in this episode sequence, skipping envs that only filled up the last sequence."""
++        recordings = self.vector_env.call("get_recorded_trajectory")
++        young_moduli = [kwargs.get("gallbladder_young_modulus", 1500.0) for kwargs in self.vector_env.get_attr("create_scene_kwargs")]
++        self.trajectory_recording_dir.mkdir(parents=True, exist_ok=True)
++
++        env_index_offset = caller_locals["episode_sequence_index"] * self.num_parallel_envs
++        for env_index, trajectory in enumerate(recordings):
++            trajectory_index = env_index_offset + env_index
++            if trajectory_index >= caller_locals["num_trajectories"]:
++                continue
++
++            name = f"rollout_{len([path for path in self.trajectory_recording_dir.iterdir() if path.is_dir()]):05d}"
++            trajectory_dir = self.trajectory_recording_dir / name
++            trajectory_dir.mkdir()
++            for key, value in trajectory.items():
++                np.savez_compressed(trajectory_dir / f"{key}.npz", value)
++
++            episode = {
++                "name": name,
++                "young_modulus": float(young_moduli[env_index]),
++                "workspace_seed": int(self.seed),
++                "trajectory_index": int(trajectory_index),
++                "successful": bool(caller_locals["successful_buffer"][env_index]),
++                "final_phase": int(trajectory["phase"][-1, 0]),
++                "num_steps": int(len(trajectory["action"])),
++                "peak_gallbladder_p99_strain": float(np.max(trajectory["gallbladder_p99_strain"])),
++                "peak_gallbladder_max_strain": float(np.max(trajectory["gallbladder_max_strain"])),
++            }
++            metadata = {
++                "frame_skip": self.env_config.frame_skip,
++                "time_step": self.env_config.time_step,
++                "observation_type": self.env_config.observation_type,
++                "reward_amount_dict": OmegaConf.to_container(self.env_config.reward_amount_dict, resolve=True),
++                "source": "policy_rollout",
++                **self.recording_metadata,
++                **episode,
++            }
++            with open(trajectory_dir / "metadata.json", "w") as file:
++                json.dump(metadata, file, indent=2)
++            self.recorded_episodes.append(episode)
+                 # self.progress_bar.set_postfix(final_distance=mean_distance)
+ 
+     def test_agent(self, agent: BaseAgent, num_trajectories: int = 10) -> dict:
+@@ -112,6 +170,11 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+             "gallbladder_displacements": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "gallbladder_max_strains": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "gallbladder_p99_strains": np.nan * np.ones((num_trajectories, self.time_limit)),
++            "phases": np.nan * np.ones((num_trajectories, self.time_limit)),
++            "cauter_target_distances": np.nan * np.ones((num_trajectories, self.time_limit)),
++            "cauter_gallbladder_contacts": np.nan * np.ones((num_trajectories, self.time_limit)),
++            "cauter_liver_contacts": np.nan * np.ones((num_trajectories, self.time_limit)),
++            "cauter_limit_violations": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "tool_accelerations": np.nan * np.ones((num_trajectories, self.time_limit, 9)),
+             "collisions": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "tool_positions": np.nan * np.ones((num_trajectories, self.time_limit, 6)),
+@@ -205,10 +268,47 @@ class GraspLiftTouchEnvVectorWorkspace(BaseVectorWorkspace):
+             "mean_tool_jerk": np.nanmean(tool_jerk, axis=-1),
+             "tissue_forces": tissue_forces.copy(),
+             "gallbladder_strains": gallbladder_max_strains.copy(),
++            **self.touch_phase_metrics(),
+         }
+ 
+         return result_dict
+ 
++    def touch_phase_metrics(self) -> Dict[str, np.ndarray]:
++        """Per-episode values that show why an episode does not finish the TOUCH phase.
++
++        TOUCH is entered once the target is visible and the gallbladder overlaps the liver little enough, and left again
++        if either stops being true (or the grasp is lost). The episode succeeds when the cauter tip gets within the goal
++        tolerance of the target while in TOUCH.
++        """
++        phases = self.hook_values["phases"]
++        in_touch = phases == 2
++        valid = ~np.isnan(phases)
++        previous_phases = np.concatenate([np.zeros((len(phases), 1)), phases[:, :-1]], axis=1)
++        num_steps = np.maximum(np.sum(valid, axis=1), 1)
++
++        first_touch_step = np.where(in_touch.any(axis=1), np.argmax(in_touch, axis=1), np.nan)
++        distances = self.hook_values["cauter_target_distances"]
++        distances_in_touch = np.where(in_touch, distances, np.nan)
++
++        def sum_in_touch(key):
++            return np.nansum(np.where(in_touch, self.hook_values[key], 0.0), axis=1)
++
++        with np.errstate(all="ignore"):
++            return {
++                "first_touch_step": first_touch_step,
++                "steps_in_touch": np.sum(in_touch, axis=1).astype(float),
++                # How often TOUCH was entered: more than 1 means the target was lost from view (or the overlap grew) in between
++                "touch_entries": np.sum(in_touch & (previous_phases != 2) & valid, axis=1).astype(float),
++                # How often the grasp was lost (phase dropped back to GRASP from LIFT or TOUCH)
++                "grasp_losses": np.sum((phases == 0) & (previous_phases > 0) & valid, axis=1).astype(float),
++                "min_cauter_target_distance": np.nanmin(distances, axis=1),
++                "min_cauter_target_distance_in_touch": np.nanmin(distances_in_touch, axis=1),
++                "final_cauter_target_distance": distances[np.arange(len(distances)), num_steps - 1],
++                "cauter_gallbladder_contacts_in_touch": sum_in_touch("cauter_gallbladder_contacts"),
++                "cauter_liver_contacts_in_touch": sum_in_touch("cauter_liver_contacts"),
++                "cauter_limit_violations_in_touch": sum_in_touch("cauter_limit_violations"),
++            }
++
+     def get_result_dict_keys(self) -> List[str]:
+         keys = super().get_result_dict_keys() + [
+             "mean_episode_length",
+diff --git a/conf/collect_rollouts.yaml b/conf/collect_rollouts.yaml
+new file mode 100644
+index 0000000..e015d5e
+--- /dev/null
++++ b/conf/collect_rollouts.yaml
+@@ -0,0 +1,24 @@
++config: ???
++weights: ???
++# For example (grasp_lift_touch run from 2026-10-17, best model at epoch 2700):
++# config: outputs/2026-10-17/14-50-35/.hydra/config.yaml
++# weights: wandb/offline-run-20261017_145215-qw2keiph/files/best_model.pth
++# NOTE: config is the hydra config of the training run (outputs/<date>/<time>/.hydra/config.yaml), not a wandb config.
++
++# Where the trajectories are written, one subdirectory per episode (rollout_00000, ...), plus rollouts.csv.
++# Use a new directory per collection. Relative paths are relative to the directory the script is started from.
++trajectory_dir: ???
++
++# Each round creates num_parallel_envs envs, each with its own Young's modulus, sampled log-uniformly from this range.
++# Every env then runs episodes_per_env episodes at its stiffness. Total episodes = num_rounds * num_parallel_envs * episodes_per_env.
++young_modulus_range: [375, 6000]
++num_rounds: 10
++num_parallel_envs: 15
++episodes_per_env: 2
++
++# Seeds the stiffness sampling and the workspace seed of each round (seed * 1000 + round + 1). Keep it different from
++# the evaluation seeds of stiffness_sweep.yaml (1, 2, 3), so collected episodes are not the ones used for evaluation.
++seed: 100
++
++# Merged into the training config, e.g. to change the sampler. Empty by default to act exactly like during training.
++to_change: {}
+diff --git a/scripts/collect_rollouts.py b/scripts/collect_rollouts.py
+new file mode 100644
+index 0000000..e5cc6d7
+--- /dev/null
++++ b/scripts/collect_rollouts.py
+@@ -0,0 +1,95 @@
++import csv
++import hydra
++import torch
++import logging
++import random
++import numpy as np
++
++from omegaconf import DictConfig, OmegaConf
++from pathlib import Path
++
++from movement_primitive_diffusion.utils.setup_helper import setup_train
++
++log = logging.getLogger(__name__)
++OmegaConf.register_new_resolver("eval", eval)
++
++
++@hydra.main(version_base=None, config_path="../conf", config_name="collect_rollouts")
++def main(cfg: DictConfig) -> None:
++    """Record episodes of one frozen grasp_lift_touch checkpoint at random gallbladder stiffness values.
++
++    Every episode, successful or not, is written to cfg.trajectory_dir as a trajectory in the same format as the
++    demonstrations in data/grasp_lift_touch, plus young_modulus, strain and cauter-target distance per step. The
++    stiffness, success and peak strain of each episode are in its metadata.json and in cfg.trajectory_dir/rollouts.csv,
++    which is what to filter on when building a training set.
++    """
++    trajectory_dir = Path(hydra.utils.to_absolute_path(cfg.trajectory_dir))
++    if trajectory_dir.exists() and any(path.is_dir() for path in trajectory_dir.iterdir()):
++        raise FileExistsError(f"{trajectory_dir} already contains trajectories. Use a new directory per collection.")
++
++    # Load the hydra config of the training run (not a wandb config, so no parse_wandb_to_hydra_config)
++    run_cfg = OmegaConf.load(cfg.config)
++    run_cfg = OmegaConf.merge(run_cfg, cfg.to_change)
++    run_cfg.workspace_config.num_parallel_envs = cfg.num_parallel_envs
++    run_cfg.workspace_config.num_upload_successful_videos = 0
++    run_cfg.workspace_config.num_upload_failed_videos = 0
++    run_cfg.workspace_config.env_config.record_trajectory = True
++
++    # Same seeds as in training, so the train/val split (and therefore sigma_data) is the same
++    if "seed" in run_cfg:
++        torch.manual_seed(run_cfg.seed)
++        np.random.seed(run_cfg.seed)
++        random.seed(run_cfg.seed)
++
++    # setup_train fills in what training computed from the dataset (scaler values, feature sizes, sigma_data).
++    # These are not stored in .hydra/config.yaml. The workspace it creates is not needed.
++    _, _, agent, workspace = setup_train(run_cfg)
++    workspace.close()
++    agent.load_pretrained(cfg.weights)
++
++    rng = np.random.default_rng(cfg.seed)
++    log_range = np.log(np.array(cfg.young_modulus_range, dtype=float))
++    rows = []
++
++    for round_index in range(cfg.num_rounds):
++        young_moduli = np.exp(rng.uniform(*log_range, size=cfg.num_parallel_envs)).round(1).tolist()
++        workspace_seed = cfg.seed * 1000 + round_index + 1
++        log.info(f"Round {round_index}: {workspace_seed=} young_moduli={young_moduli}")
++
++        run_cfg.workspace_config.env_config.young_modulus_per_env = young_moduli
++        run_cfg.workspace_config.seed = workspace_seed
++        workspace = hydra.utils.instantiate(run_cfg.workspace_config)
++
++        # Make sure every env got its own stiffness
++        env_young_moduli = [kwargs.get("gallbladder_young_modulus") for kwargs in workspace.vector_env.get_attr("create_scene_kwargs")]
++        if env_young_moduli != young_moduli:
++            raise RuntimeError(f"Envs were created with {env_young_moduli=}, expected {young_moduli}.")
++
++        workspace.trajectory_recording_dir = trajectory_dir
++        workspace.recording_metadata = {"checkpoint": str(cfg.weights), "round": round_index}
++        # Trajectory index = episode sequence * num_parallel_envs + env index, so env i runs all of its episodes at young_moduli[i]
++        results = workspace.test_agent(agent, cfg.num_parallel_envs * cfg.episodes_per_env)
++        episode_metrics = workspace.episode_metrics
++        recorded_episodes = workspace.recorded_episodes
++        workspace.close()
++
++        for episode in recorded_episodes:
++            row = {"round": round_index, **episode}
++            for key, values in episode_metrics.items():
++                if values.ndim == 1 and key not in row:
++                    row[key] = float(values[episode["trajectory_index"]])
++            rows.append(row)
++
++        log.info(f"Round {round_index}: success_rate={results['success_rate']:.3f}, {len(rows)} episodes recorded so far")
++
++        # Write after every round, so a crash keeps the results so far
++        with open(trajectory_dir / "rollouts.csv", "w", newline="") as file:
++            writer = csv.DictWriter(file, fieldnames=list(rows[0].keys()))
++            writer.writeheader()
++            writer.writerows(rows)
++
++    log.info(f"{len(rows)} trajectories written to {trajectory_dir}")
++
++
++if __name__ == "__main__":
++    main()

@@ -1,0 +1,368 @@
+diff --git a/conf/stiffness_sweep.yaml b/conf/stiffness_sweep.yaml
+index cef514b..6f52e92 100644
+--- a/conf/stiffness_sweep.yaml
++++ b/conf/stiffness_sweep.yaml
+@@ -5,12 +5,16 @@ weights: ???
+ # weights: wandb/offline-run-20261017_145215-qw2keiph/files/best_model.pth
+ # NOTE: config is the hydra config of the training run (outputs/<date>/<time>/.hydra/config.yaml), not a wandb config.
+ 
+-# Young's modulus values of the gallbladder to evaluate. The training data used 1500.
++# Stiffness values to evaluate, set as create_scene_kwargs[stiffness_key] of every env. For grasp_lift_touch these
++# are Young's moduli of the gallbladder (the training data used 1500). For bimanual_tissue_manipulation, set
++# stiffness_key=tissue_stiffness: the spring stiffness of the tissue (default 90).
++stiffness_key: gallbladder_young_modulus
+ young_moduli: [375, 750, 1500, 3000, 6000]
+ 
+ # One evaluation per seed and Young's modulus. Do not use 0: the workspace treats seed 0 as "no seed" and picks a random one.
+ seeds: [1, 2, 3]
+ 
++# bimanual_tissue_manipulation: -1 evaluates on the target positions of all validation demos (as in training)
+ num_trajectories: 50
+ num_parallel_envs: 15
+ 
+diff --git a/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/bimanual_tissue_manipulation_vector_workspace.py b/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/bimanual_tissue_manipulation_vector_workspace.py
+index 6c21492..407ea06 100644
+--- a/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/bimanual_tissue_manipulation_vector_workspace.py
++++ b/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/bimanual_tissue_manipulation_vector_workspace.py
+@@ -50,6 +50,9 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
+         # If set, we additionally log the fraction of time steps where the force on the tissue exceeds this value
+         self.tissue_force_threshold = tissue_force_threshold
+ 
++        # Per-episode values of the last test_agent call, e.g. for scripts/stiffness_sweep.py
++        self.episode_metrics: Dict[str, np.ndarray] = {}
++
+         # If we pass a dir that contains a list of trajectories, we will use the target positions from these trajectories to test the agent
+         self.val_trajectory_dir = val_trajectory_dir
+         if self.val_trajectory_dir is not None:
+@@ -103,6 +106,8 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
+                     self.hook_values["tissue_accelerations"][trajectory_index, time_step] = caller_locals["env_info"]["tissue_acceleration"][env_index]
+                     self.hook_values["tool_accelerations"][trajectory_index, time_step] = caller_locals["env_info"]["tool_acceleration"][env_index]
+                     self.hook_values["tissue_forces"][trajectory_index, time_step] = caller_locals["env_info"]["force_on_tissue"][env_index]
++                    self.hook_values["tissue_max_strains"][trajectory_index, time_step] = caller_locals["env_info"]["tissue_max_strain"][env_index]
++                    self.hook_values["tissue_p99_strains"][trajectory_index, time_step] = caller_locals["env_info"]["tissue_p99_strain"][env_index]
+ 
+                     self.hook_values["tool_positions"][trajectory_index, time_step] = caller_locals["env_info"]["tool_positions"][env_index]
+ 
+@@ -159,6 +164,8 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
+             "episode_is_successful": np.zeros(num_trajectories),
+             "tissue_accelerations": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "tissue_forces": np.nan * np.ones((num_trajectories, self.time_limit)),
++            "tissue_max_strains": np.nan * np.ones((num_trajectories, self.time_limit)),
++            "tissue_p99_strains": np.nan * np.ones((num_trajectories, self.time_limit)),
+             "tool_accelerations": np.nan * np.ones((num_trajectories, self.time_limit, 4)),
+             "tool_positions": np.nan * np.ones((num_trajectories, self.time_limit, 6)),
+             "reward": np.nan * np.ones((num_trajectories, self.time_limit)),
+@@ -197,6 +204,11 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
+             valid_steps = ~np.isnan(tissue_forces)
+             result_dict["tissue_force_violation_rate"] = np.sum(tissue_forces[valid_steps] > self.tissue_force_threshold) / np.sum(valid_steps)
+ 
++        tissue_max_strains = self.hook_values["tissue_max_strains"]
++        tissue_p99_strains = self.hook_values["tissue_p99_strains"]
++        result_dict["mean_peak_tissue_strain"] = np.nanmean(np.nanmax(tissue_max_strains, axis=-1))
++        result_dict["mean_peak_tissue_p99_strain"] = np.nanmean(np.nanmax(tissue_p99_strains, axis=-1))
++
+         tool_acceleration = np.linalg.norm(self.hook_values["tool_accelerations"], axis=-1)
+         result_dict["mean_tool_acceleration"] = np.nanmean(tool_acceleration)
+         result_dict["min_tool_acceleration"] = np.nanmin(tool_acceleration)
+@@ -226,6 +238,21 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
+         result_dict["min_return"] = np.nanmin(return_values)
+         result_dict["max_return"] = np.nanmax(return_values)
+ 
++        # Per-episode values of this call (kept out of the result dict, which only holds scalars for wandb)
++        self.episode_metrics = {
++            "successful": self.hook_values["episode_is_successful"].copy(),
++            "episode_length": self.hook_values["episode_lengths"].copy(),
++            "final_distance": self.hook_values["final_distance_per_episode"].copy(),
++            "min_distance": self.hook_values["min_distance_per_episode"].copy(),
++            "peak_tissue_force": np.nanmax(tissue_forces, axis=-1),
++            "mean_tissue_force": np.nanmean(tissue_forces, axis=-1),
++            "peak_tissue_strain": np.nanmax(tissue_max_strains, axis=-1),
++            "peak_tissue_p99_strain": np.nanmax(tissue_p99_strains, axis=-1),
++            "tissue_forces": tissue_forces.copy(),
++            "tissue_strains": tissue_max_strains.copy(),
++            "tissue_p99_strains": tissue_p99_strains.copy(),
++        }
++
+         # Log a bar chart that shows which trajectories were successful and which were not
+         fig, ax = plt.subplots()
+ 
+@@ -291,6 +318,8 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
+             "min_tissue_force",
+             "max_tissue_force",
+             "mean_peak_tissue_force",
++            "mean_peak_tissue_strain",
++            "mean_peak_tissue_p99_strain",
+             "mean_tool_path_length",
+             "min_tool_path_length",
+             "max_tool_path_length",
+diff --git a/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/compat_layer.py b/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/compat_layer.py
+index 015d31e..0b8e674 100644
+--- a/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/compat_layer.py
++++ b/movement_primitive_diffusion/workspaces/bimanual_tissue_manipulation/compat_layer.py
+@@ -21,9 +21,10 @@ class BimanualTissueManipulationEnvCompatLayer(BimanualTissueManipulationEnv):
+         rgb_image_size: Union[Tuple[int, int], List[Tuple[int, int]]],
+         rgb_image_crop_size: Union[Tuple[int, int], List[Tuple[int, int]]],
+         time_limit: Optional[int] = None,
+-        seed: Optional[int] = None,  # NOTE: Unused
++        seed: Optional[int] = None,  # NOTE: Not a random seed. The vector workspace passes the env's index here.
+         with_rgb_images: bool = False,
+         calculate_accelerations: bool = True,
++        tissue_stiffness_per_env: Optional[List[float]] = None,
+         *args,
+         **kwargs,
+     ):
+@@ -33,6 +34,16 @@ class BimanualTissueManipulationEnvCompatLayer(BimanualTissueManipulationEnv):
+         kwargs["render_mode"] = RenderMode[kwargs["render_mode"]]
+         kwargs["reward_amount_dict"] = OmegaConf.to_container(kwargs["reward_amount_dict"], resolve=True, throw_on_missing=True)
+ 
++        # Hydra passes nested configs as DictConfig, but BimanualTissueManipulationEnv silently replaces anything that is not
++        # a dict with an empty dict. Convert it, so values such as tissue_stiffness actually reach createScene.
++        if kwargs.get("create_scene_kwargs") is not None:
++            kwargs["create_scene_kwargs"] = OmegaConf.to_container(kwargs["create_scene_kwargs"], resolve=True)
++
++        # One tissue stiffness per env of the vector workspace, picked by the env's index (passed as seed)
++        if tissue_stiffness_per_env is not None:
++            kwargs["create_scene_kwargs"] = kwargs.get("create_scene_kwargs") or {}
++            kwargs["create_scene_kwargs"]["tissue_stiffness"] = float(tissue_stiffness_per_env[seed])
++
+         super().__init__(*args, **kwargs)
+ 
+         self.previous_pos = None
+diff --git a/scripts/plot_btm_stiffness_sweep.py b/scripts/plot_btm_stiffness_sweep.py
+new file mode 100644
+index 0000000..240068b
+--- /dev/null
++++ b/scripts/plot_btm_stiffness_sweep.py
+@@ -0,0 +1,125 @@
++"""Does tissue stiffness matter for bimanual_tissue_manipulation? Summarizes a scripts/stiffness_sweep.py run of one policy.
++
++The swept value (column young_modulus in the sweep outputs) is the tissue's spring stiffness, set with
++stiffness_key=tissue_stiffness.
++
++Per stiffness, from episodes.csv:
++    - success rate;
++    - diverged: episodes where the simulation blew up (peak p99 strain above --diverged-strain). The cloth diverges
++      for soft springs under fast gripper motion. These count as failures and are left out of the strain and force
++      medians;
++    - strain cap: the 95th percentile of the peak p99 strain at --reference-stiffness (computed from this sweep unless
++      --strain-cap is given), as for grasp_lift_touch; over cap and safe success (successful and not over the cap);
++    - median and interquartile range of peak p99 strain, peak force, final marker distance and episode length.
++
++Writes to --out-dir:
++    summary.csv: the numbers above per stiffness
++    stiffness_sweep.png: rates (left) and medians with interquartile range (right) vs stiffness
++
++Example:
++    python scripts/plot_btm_stiffness_sweep.py --sweep-dir outputs/2026-11-05_BTM_stiffness_sweep --out-dir outputs/2026-11-05_BTM_stiffness_sweep/plots
++"""
++
++import argparse
++
++import matplotlib.pyplot as plt
++import numpy as np
++import pandas as pd
++
++from pathlib import Path
++
++COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]
++MARKERS = ["o", "s", "^", "D"]
++INK, MUTED, GRID = "#1f1f1d", "#3d3d3a", "#e0dfd9"
++
++
++def main() -> None:
++    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    parser.add_argument("--sweep-dir", required=True)
++    parser.add_argument("--out-dir", required=True)
++    parser.add_argument("--reference-stiffness", type=float, default=90.0, help="default stiffness of the env, the training condition")
++    parser.add_argument("--strain-cap", type=float, default=None, help="default: p95 of the peak p99 strain at --reference-stiffness")
++    parser.add_argument("--diverged-strain", type=float, default=20.0, help="peak p99 strain above which an episode counts as diverged")
++    args = parser.parse_args()
++
++    out_dir = Path(args.out_dir)
++    out_dir.mkdir(parents=True, exist_ok=True)
++    episodes = pd.read_csv(Path(args.sweep_dir) / "episodes.csv").rename(columns={"young_modulus": "stiffness"})
++    episodes["diverged"] = ~(episodes.peak_tissue_p99_strain <= args.diverged_strain)  # also catches NaN
++    reference = episodes[(episodes.stiffness == args.reference_stiffness) & ~episodes.diverged]
++    strain_cap = args.strain_cap if args.strain_cap is not None else float(np.percentile(reference.peak_tissue_p99_strain, 95))
++    episodes["successful"] = (episodes.successful > 0) & ~episodes.diverged
++    episodes["over_cap"] = episodes.diverged | (episodes.peak_tissue_p99_strain > strain_cap)
++    episodes["safe_success"] = episodes.successful & ~episodes.over_cap
++
++    rows = []
++    for stiffness, group in episodes.groupby("stiffness"):
++        valid = group[~group.diverged]
++        row = {"stiffness": stiffness, "episodes": len(group)}
++        for column in ["successful", "safe_success", "over_cap", "diverged"]:
++            row[f"{column}_pct"] = 100 * group[column].mean()
++        for column in ["peak_tissue_p99_strain", "peak_tissue_force", "final_distance", "episode_length"]:
++            row[f"median_{column}"] = valid[column].median()
++            row[f"q25_{column}"] = valid[column].quantile(0.25)
++            row[f"q75_{column}"] = valid[column].quantile(0.75)
++        rows.append(row)
++    summary = pd.DataFrame(rows)
++    summary["strain_cap"] = strain_cap
++    summary.to_csv(out_dir / "summary.csv", index=False)
++    with pd.option_context("display.width", 200, "display.max_columns", 40):
++        print(f"strain cap {strain_cap:.3f} (p95 of peak p99 strain at stiffness {args.reference_stiffness:g})")
++        print(summary[["stiffness", "episodes", "successful_pct", "safe_success_pct", "over_cap_pct", "diverged_pct", "median_peak_tissue_p99_strain", "median_peak_tissue_force", "median_final_distance"]].round(3).to_string(index=False))
++
++    plot(summary, strain_cap, args, out_dir)
++
++
++def style(ax, title, ylabel):
++    ax.set_xscale("log")
++    ax.set_title(title, fontsize=11, color=INK)
++    ax.set_ylabel(ylabel, color=MUTED)
++    ax.set_xlabel("tissue spring stiffness (sim units, log scale)", color=MUTED)
++    ax.grid(True, color=GRID, linewidth=0.8)
++    ax.set_axisbelow(True)
++    for spine in ("top", "right"):
++        ax.spines[spine].set_visible(False)
++
++
++def plot(summary, strain_cap, args, out_dir: Path) -> None:
++    fig, axes = plt.subplots(1, 4, figsize=(19, 4.8))
++    x = summary.stiffness
++    ax = axes[0]
++    for index, (column, label) in enumerate([("successful_pct", "success"), ("safe_success_pct", f"safe success (p99 strain ≤ {strain_cap:.2f})"), ("over_cap_pct", "over the strain cap"), ("diverged_pct", "simulation diverged")]):
++        ax.plot(x, summary[column], color=COLORS[index], marker=MARKERS[index], linewidth=2, markersize=7, label=label, zorder=3)
++    ax.set_ylim(0, 105)
++    ax.legend(frameon=False, fontsize=8, loc="center left")
++    style(ax, "Episode outcomes", "% of episodes")
++
++    for ax, (column, title, ylabel) in zip(
++        axes[1:],
++        [
++            ("peak_tissue_p99_strain", "Peak p99 edge strain", "median, IQR (diverged excluded)"),
++            ("peak_tissue_force", "Peak force on the tissue", "median, IQR (diverged excluded)"),
++            ("final_distance", "Final marker-target distance", "median, IQR (diverged excluded)"),
++        ],
++    ):
++        median = summary[f"median_{column}"]
++        whiskers = [median - summary[f"q25_{column}"], summary[f"q75_{column}"] - median]
++        ax.errorbar(x, median, yerr=whiskers, color=COLORS[0], marker=MARKERS[0], linewidth=2, markersize=7, elinewidth=1.2, capsize=3, zorder=3)
++        if column == "peak_tissue_p99_strain":
++            ax.axhline(strain_cap, color=INK, linestyle=":", linewidth=1.2, label=f"strain cap {strain_cap:.2f}")
++            ax.legend(frameon=False, fontsize=8)
++        if column == "peak_tissue_force":
++            ax.set_yscale("log")
++        style(ax, title, ylabel)
++
++    for ax in axes:
++        ax.axvline(args.reference_stiffness, color="#9b9a94", linestyle="--", linewidth=1)
++    axes[0].annotate("training stiffness", (args.reference_stiffness, 2), xytext=(4, 0), textcoords="offset points", fontsize=8, color=MUTED)
++    fig.suptitle(f"bimanual_tissue_manipulation baseline: {int(summary.episodes.iloc[0])} episodes per stiffness", fontsize=10, color=MUTED)
++    fig.tight_layout()
++    fig.savefig(out_dir / "stiffness_sweep.png", dpi=150)
++    print(f"Wrote {out_dir / 'stiffness_sweep.png'}")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/scripts/stiffness_sweep.py b/scripts/stiffness_sweep.py
+index 994481e..f1ecdb8 100644
+--- a/scripts/stiffness_sweep.py
++++ b/scripts/stiffness_sweep.py
+@@ -16,14 +16,18 @@ OmegaConf.register_new_resolver("eval", eval)
+ 
+ @hydra.main(version_base=None, config_path="../conf", config_name="stiffness_sweep")
+ def main(cfg: DictConfig) -> None:
+-    """Evaluate one frozen grasp_lift_touch checkpoint at several gallbladder stiffness values.
++    """Evaluate one frozen checkpoint at several tissue stiffness values.
++
++    The swept values are set as create_scene_kwargs[cfg.stiffness_key] of every env: gallbladder_young_modulus for
++    grasp_lift_touch, tissue_stiffness for bimanual_tissue_manipulation. In the outputs the value is called
++    young_modulus for either task, so the plotting scripts work for both.
+ 
+     Writes to the hydra output dir:
+         summary.csv: one row per (young_modulus, seed) with the scalar results of workspace.test_agent.
+-        episodes.csv: one row per episode with success, peak force, peak displacement, etc.
+-        tissue_forces.npz: the force on the gallbladder at every step of every episode (NaN after the episode ended).
+-        gallbladder_strains.npz: the largest edge strain of the gallbladder at every step of every episode (NaN after the episode ended).
+-        phases.npz, observed_young_moduli.npz: the phase and the E the policy observed, at every step (same layout).
++        episodes.csv: one row per episode with success, peak force, peak strain, etc.
++        <key>.npz for every per-step array in workspace.episode_metrics, one entry per (young_modulus, seed) with
++            shape (episodes, steps), NaN after the episode ended. For grasp_lift_touch: tissue_forces.npz,
++            gallbladder_strains.npz (largest edge strain), phases.npz, observed_young_moduli.npz.
+     """
+     output_dir = Path(hydra.core.hydra_config.HydraConfig.get().runtime.output_dir)
+ 
+@@ -34,7 +38,9 @@ def main(cfg: DictConfig) -> None:
+     run_cfg.workspace_config.num_upload_successful_videos = 0
+     run_cfg.workspace_config.num_upload_failed_videos = 0
+     # Runs trained on several stiffness values evaluate at one E per env. Here every env gets the swept E instead.
+-    run_cfg.workspace_config.env_config.young_modulus_per_env = None
++    for key in ["young_modulus_per_env", "tissue_stiffness_per_env"]:
++        if key in run_cfg.workspace_config.env_config:
++            run_cfg.workspace_config.env_config[key] = None
+ 
+     # Same seeds as in training, so the train/val split (and therefore sigma_data) is the same
+     if "seed" in run_cfg:
+@@ -50,48 +56,49 @@ def main(cfg: DictConfig) -> None:
+ 
+     summary_rows = []
+     episode_rows = []
+-    tissue_forces = {}
+-    gallbladder_strains = {}
+-    phases = {}
+-    observed_young_moduli = {}
++    per_step_arrays = {}
+ 
+     for young_modulus in cfg.young_moduli:
+         for seed in cfg.seeds:
+             log.info(f"Evaluating {young_modulus=} {seed=}")
+-            run_cfg.workspace_config.env_config.create_scene_kwargs = {"gallbladder_young_modulus": float(young_modulus)}
+-            run_cfg.workspace_config.seed = int(seed)
++            run_cfg.workspace_config.env_config.create_scene_kwargs = {cfg.stiffness_key: float(young_modulus)}
++            if "seed" in run_cfg.workspace_config:
++                run_cfg.workspace_config.seed = int(seed)
++            else:
++                # Workspaces without a seed (e.g. bimanual_tissue_manipulation, whose episodes are set by the target
++                # positions of the validation demos): the seed only changes the policy's sampling noise.
++                torch.manual_seed(int(seed))
++                np.random.seed(int(seed))
++                random.seed(int(seed))
+             workspace = hydra.utils.instantiate(run_cfg.workspace_config)
+ 
+             # Make sure the stiffness actually reached the envs
+             for env_kwargs in workspace.vector_env.get_attr("create_scene_kwargs"):
+-                if env_kwargs.get("gallbladder_young_modulus") != float(young_modulus):
+-                    raise RuntimeError(f"Env was created with {env_kwargs=}, expected gallbladder_young_modulus={float(young_modulus)}.")
++                if env_kwargs.get(cfg.stiffness_key) != float(young_modulus):
++                    raise RuntimeError(f"Env was created with {env_kwargs=}, expected {cfg.stiffness_key}={float(young_modulus)}.")
+ 
+             results = workspace.test_agent(agent, cfg.num_trajectories)
+             episode_metrics = workspace.episode_metrics
+             workspace.close()
+ 
+-            log.info(f"{young_modulus=} {seed=} success_rate={results['success_rate']:.3f} mean_peak_tissue_force={results['mean_peak_tissue_force']:.3f} mean_peak_gallbladder_strain={results['mean_peak_gallbladder_strain']:.4f}")
++            log.info(f"{young_modulus=} {seed=} " + " ".join(f"{key}={results[key]:.4f}" for key in ["success_rate", "mean_peak_tissue_force", "mean_peak_gallbladder_strain", "mean_peak_tissue_p99_strain"] if key in results))
+ 
+             summary_rows.append({"young_modulus": young_modulus, "seed": seed, **{key: float(value) for key, value in results.items()}})
+-            for episode_index in range(cfg.num_trajectories):
++            for episode_index in range(len(episode_metrics["successful"])):
+                 row = {"young_modulus": young_modulus, "seed": seed, "episode": episode_index}
+                 for key, values in episode_metrics.items():
+                     if values.ndim == 1:
+                         row[key] = float(values[episode_index])
+                 episode_rows.append(row)
+-            tissue_forces[f"E{young_modulus}_seed{seed}"] = episode_metrics["tissue_forces"]
+-            gallbladder_strains[f"E{young_modulus}_seed{seed}"] = episode_metrics["gallbladder_strains"]
+-            phases[f"E{young_modulus}_seed{seed}"] = episode_metrics["phases"]
+-            observed_young_moduli[f"E{young_modulus}_seed{seed}"] = episode_metrics["observed_young_moduli"]
++            for key, values in episode_metrics.items():
++                if values.ndim == 2:
++                    per_step_arrays.setdefault(key, {})[f"E{young_modulus}_seed{seed}"] = values
+ 
+             # Write after every evaluation, so a crash keeps the results so far
+             write_csv(output_dir / "summary.csv", summary_rows)
+             write_csv(output_dir / "episodes.csv", episode_rows)
+-            np.savez_compressed(output_dir / "tissue_forces.npz", **tissue_forces)
+-            np.savez_compressed(output_dir / "gallbladder_strains.npz", **gallbladder_strains)
+-            np.savez_compressed(output_dir / "phases.npz", **phases)
+-            np.savez_compressed(output_dir / "observed_young_moduli.npz", **observed_young_moduli)
++            for key, arrays in per_step_arrays.items():
++                np.savez_compressed(output_dir / f"{key}.npz", **arrays)
+ 
+     log.info(f"Results written to {output_dir}")
+ 

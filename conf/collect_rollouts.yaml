@@ -1,0 +1,31 @@
+config: ???
+weights: ???
+# For example (grasp_lift_touch run from 2026-10-17, best model at epoch 2700):
+# config: outputs/2026-10-17/14-50-35/.hydra/config.yaml
+# weights: wandb/offline-run-20261017_145215-qw2keiph/files/best_model.pth
+# NOTE: config is the hydra config of the training run (outputs/<date>/<time>/.hydra/config.yaml), not a wandb config.
+
+# Where the trajectories are written, one subdirectory per episode (rollout_00000, ...), plus rollouts.csv.
+# Use a new directory per collection. Relative paths are relative to the directory the script is started from.
+trajectory_dir: ???
+
+# Each round creates num_parallel_envs envs, each with its own Young's modulus, sampled log-uniformly from this range.
+# Every env then runs episodes_per_env episodes at its stiffness. Total episodes = num_rounds * num_parallel_envs * episodes_per_env.
+young_modulus_range: [375, 6000]
+num_rounds: 10
+num_parallel_envs: 15
+episodes_per_env: 2
+
+# Seeds the stiffness sampling and the workspace seed of each round (seed * 1000 + round + 1). Keep it different from
+# the evaluation seeds of stiffness_sweep.yaml (1, 2, 3), so collected episodes are not the ones used for evaluation.
+seed: 100
+
+# Key of create_scene_kwargs that holds the stiffness: gallbladder_young_modulus (grasp_lift_touch), tissue_young_modulus
+# (bimanual_tissue_manipulation, FEM membrane) or tissue_stiffness (bimanual_tissue_manipulation, spring sheet).
+scene_stiffness_key: gallbladder_young_modulus
+
+# bimanual_tissue_manipulation only: the demos whose target positions define the episodes (shuffled every round).
+target_trajectory_dir: null
+
+# Merged into the training config, e.g. to change the sampler. Empty by default to act exactly like during training.
+to_change: {}
