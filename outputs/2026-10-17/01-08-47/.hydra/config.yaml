@@ -1,0 +1,10 @@
+config: wandb/offline-run-20260920_223646-ul1rquw2/files/config.yaml
+weights: wandb/offline-run-20260920_223646-ul1rquw2/files/best_model.pth
+num_trajectories: 20
+to_change:
+  agent_config:
+    sampler_config:
+      _target_: movement_primitive_diffusion.samplers.euler.EulerSampler
+    diffusion_steps: 35
+performance_metric: success_rate
+performance_direction: max

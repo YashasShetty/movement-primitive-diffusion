@@ -1,0 +1,385 @@
+---------------------------------------
+Checking SOFA_ROOT and SOFAPYTHON3_ROOT
+Using environment variable SOFA_ROOT: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA
+---------------------------------------
+/home/yashas/miniconda3/envs/mpd/lib/python3.10/site-packages/gymnasium/spaces/box.py:231: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/yashas/miniconda3/envs/mpd/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Collision.Geometry.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Mapping.Linear.so
+[INFO]    [SofaPython3] Initializing with python version 3.10.21 (main, Aug 27 2026, 14:42:07) [GCC 14.3.0]
+<string>:2: DeprecationWarning: scipy.misc is deprecated and will be removed in 2.0.0
+[INFO]    [SofaPython3] Added '/home/yashas/Desktop/RL_RAS/sofa_env/SOFA/plugins/SofaPython3/lib/python3/site-packages' to sys.path
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/plugins/SofaPython3/lib/libSofaPython3.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Setting.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.LinearSolver.Direct.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Topology.Container.Constant.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.SolidMechanics.Spring.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Collision.Response.Contact.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.GL.Component.Rendering3D.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.GL.Component.Shader.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Visual.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Topology.Container.Dynamic.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Topology.Mapping.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.SolidMechanics.FEM.Elastic.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.StateContainer.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/plugins/ArticulatedSystemPlugin/lib/libArticulatedSystemPlugin.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.ODESolver.Backward.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.IO.Mesh.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.MechanicalLoad.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Mapping.NonLinear.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Mass.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Engine.Transform.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Collision.Detection.Intersection.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Collision.Detection.Algorithm.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Topology.Container.Grid.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.LinearSolver.Iterative.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Engine.Select.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Constraint.Lagrangian.Correction.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Constraint.Projective.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.ODESolver.Forward.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Constraint.Lagrangian.Solver.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Constraint.Lagrangian.Model.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.AnimationLoop.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.SceneUtility.so
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=1, poisson=0.3, mass=0.05, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=0.5259, p99_strain_after_pull=0.5148, final_p99_strain=0.5105, force_after_pull=47.22, final_force=51.45, marker_0=-11.81, marker_1=5.145, marker_2=12.33, marker_3=5.408
+/home/yashas/miniconda3/envs/mpd/lib/python3.10/site-packages/gymnasium/spaces/box.py:231: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/yashas/miniconda3/envs/mpd/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=2, poisson=0.3, mass=0.05, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=0.5259, p99_strain_after_pull=0.5162, final_p99_strain=0.514, force_after_pull=99.84, final_force=111.7, marker_0=-12.43, marker_1=5.287, marker_2=11.66, marker_3=5.394
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=4, poisson=0.3, mass=0.05, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=0.528, p99_strain_after_pull=0.5129, final_p99_strain=0.5168, force_after_pull=195.1, final_force=220.9, marker_0=-12.91, marker_1=5.393, marker_2=12.53, marker_3=5.542
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=8, poisson=0.3, mass=0.05, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=0.523, p99_strain_after_pull=0.5126, final_p99_strain=0.5138, force_after_pull=383.4, final_force=464.1, marker_0=-12.75, marker_1=5.628, marker_2=12.02, marker_3=5.458
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=19, poisson=0.3, mass=0.05, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=0.5293, p99_strain_after_pull=0.5161, final_p99_strain=0.522, force_after_pull=943.3, final_force=1132, marker_0=-11.57, marker_1=5.046, marker_2=13.02, marker_3=5.686
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=38, poisson=0.3, mass=0.05, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=0.5255, p99_strain_after_pull=0.5148, final_p99_strain=0.5107, force_after_pull=1797, final_force=2281, marker_0=-12.77, marker_1=5.576, marker_2=12.04, marker_3=5.565
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=380, poisson=0.3, mass=0.05, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=0.526, p99_strain_after_pull=0.5158, final_p99_strain=0.5184, force_after_pull=1.769e+04, final_force=2.325e+04, marker_0=-13.92, marker_1=5.384, marker_2=11.55, marker_3=5.288
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=3800, poisson=0.3, mass=0.05, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=0.5232, p99_strain_after_pull=0.5164, final_p99_strain=0.5147, force_after_pull=1.887e+05, final_force=1.874e+05, marker_0=-12.66, marker_1=5.496, marker_2=12.93, marker_3=5.647
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=1, poisson=0.3, mass=50, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=8.274, p99_strain_after_pull=4.748, final_p99_strain=3.88, force_after_pull=1643, final_force=1559, marker_0=-21.02, marker_1=-46.15, marker_2=11.98, marker_3=-48.91
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=2, poisson=0.3, mass=50, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=4.323, p99_strain_after_pull=3.34, final_p99_strain=3.181, force_after_pull=2046, final_force=1546, marker_0=-9.842, marker_1=-41.18, marker_2=5.323, marker_3=-42.39
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=4, poisson=0.3, mass=50, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=2.078, p99_strain_after_pull=1.815, final_p99_strain=1.855, force_after_pull=1393, final_force=1251, marker_0=-1.343, marker_1=-21, marker_2=4.432, marker_3=-19.84
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=8, poisson=0.3, mass=50, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=1.25, p99_strain_after_pull=0.8507, final_p99_strain=1.087, force_after_pull=1342, final_force=918.2, marker_0=-8.334, marker_1=-8.078, marker_2=8.421, marker_3=-7.702
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=19, poisson=0.3, mass=50, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=0.7377, p99_strain_after_pull=0.7284, final_p99_strain=0.6243, force_after_pull=1778, final_force=1031, marker_0=-9.182, marker_1=0.8509, marker_2=8.552, marker_3=1.034
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=38, poisson=0.3, mass=50, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=0.6143, p99_strain_after_pull=0.5522, final_p99_strain=0.5479, force_after_pull=2871, final_force=1922, marker_0=-11.64, marker_1=3.738, marker_2=11.28, marker_3=4.036
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=380, poisson=0.3, mass=50, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=0.5225, p99_strain_after_pull=0.515, final_p99_strain=0.5148, force_after_pull=1.874e+04, final_force=2.123e+04, marker_0=-12.04, marker_1=5.095, marker_2=11.9, marker_3=5.186
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+material=fem, value=3800, poisson=0.3, mass=50, force_field=TriangularFEMForceFieldOptim, diverged=False, peak_p99_strain=0.5223, p99_strain_after_pull=0.5165, final_p99_strain=0.5154, force_after_pull=1.841e+05, final_force=1.851e+05, marker_0=-12.38, marker_1=5.398, marker_2=12.83, marker_3=5.584

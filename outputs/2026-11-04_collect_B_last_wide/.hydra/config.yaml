@@ -1,0 +1,11 @@
+config: outputs/2026-10-31_train_B_train_prodmp_transformer_mixed_E_input/.hydra/config.yaml
+weights: wandb/offline-run-20261031_071013-tdrvm7wh/files/model_last_epoch.pth
+trajectory_dir: data/grasp_lift_touch_rollouts/B_last_wide_150_15000_seed101
+young_modulus_range:
+- 150
+- 15000
+num_rounds: 20
+num_parallel_envs: 15
+episodes_per_env: 2
+seed: 101
+to_change: {}

@@ -1,0 +1,5 @@
+- config=outputs/2026-10-31_train_B_train_prodmp_transformer_mixed_E_input/.hydra/config.yaml
+- weights=wandb/offline-run-20261031_071013-tdrvm7wh/files/model_last_epoch.pth
+- young_moduli=[100,375,1500,6000,10000]
+- seeds=[1,2]
+- +to_change.workspace_config.env_config.observed_young_modulus_value=1500.0

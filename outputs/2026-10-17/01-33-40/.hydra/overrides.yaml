@@ -1,0 +1,9 @@
+- +experiments/grasp_lift_touch=train_prodmp_transformer
+- wandb.entity=dummy
+- wandb.project=dummy
+- wandb.mode=offline
+- epochs=1
+- num_trajectories_in_env=2
+- workspace_config.num_parallel_envs=2
+- workspace_config.num_upload_successful_videos=0
+- workspace_config.num_upload_failed_videos=0

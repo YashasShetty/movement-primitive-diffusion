@@ -1,0 +1,4 @@
+- config=outputs/2026-10-17/14-50-35/.hydra/config.yaml
+- weights=wandb/offline-run-20261017_145215-qw2keiph/files/best_model.pth
+- young_moduli=[375,750,3000,6000]
+- seeds=[1,2,3]

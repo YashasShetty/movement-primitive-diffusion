@@ -1,0 +1,23 @@
+train 840, val 180, test 180 episodes, device cuda
+best epoch 45, val NLL -1.035
+numpy vs torch: max difference of the mean 3.34e-06
+                       source       point  windows  median_factor  p90_factor  within_1.5x  within_2x  median_predicted_std_factor  within_1_std  within_2_std
+                          all phase_GRASP    10294          3.310       8.211        0.160      0.283                        3.662         0.539         0.982
+                          all  phase_LIFT     4941          1.367       3.345        0.585      0.762                        1.674         0.639         0.945
+                          all phase_TOUCH    14339          1.048       1.180        0.993      1.000                        1.069         0.663         0.941
+                          all  first_lift      180          2.097       5.687        0.278      0.472                        2.788         0.622         0.967
+                          all first_touch      180          1.102       1.335        0.978      1.000                        1.176         0.650         0.944
+                          all       reset      180          3.769      10.676        0.117      0.244                        3.269         0.433         0.828
+       wide_150_15000_seed100 phase_GRASP     5155          3.321       8.124        0.153      0.284                        3.660         0.555         0.981
+       wide_150_15000_seed100  phase_LIFT     2467          1.335       3.149        0.608      0.783                        1.652         0.669         0.954
+       wide_150_15000_seed100 phase_TOUCH     7492          1.041       1.175        0.991      1.000                        1.048         0.658         0.928
+       wide_150_15000_seed100  first_lift       90          2.071       5.313        0.267      0.467                        2.807         0.656         0.967
+       wide_150_15000_seed100 first_touch       90          1.099       1.335        0.989      1.000                        1.151         0.611         0.944
+       wide_150_15000_seed100       reset       90          3.694      11.175        0.122      0.222                        3.275         0.444         0.800
+B_last_wide_150_15000_seed101 phase_GRASP     5139          3.297       8.321        0.167      0.283                        3.665         0.523         0.983
+B_last_wide_150_15000_seed101  phase_LIFT     2474          1.394       3.507        0.563      0.740                        1.698         0.608         0.937
+B_last_wide_150_15000_seed101 phase_TOUCH     6847          1.056       1.185        0.995      1.000                        1.092         0.669         0.955
+B_last_wide_150_15000_seed101  first_lift       90          2.213       5.930        0.289      0.478                        2.775         0.589         0.967
+B_last_wide_150_15000_seed101 first_touch       90          1.102       1.333        0.967      1.000                        1.190         0.689         0.944
+B_last_wide_150_15000_seed101       reset       90          3.906       9.695        0.111      0.267                        3.209         0.422         0.856
+Wrote outputs/2026-11-04_stiffness_estimator/error_vs_step.png

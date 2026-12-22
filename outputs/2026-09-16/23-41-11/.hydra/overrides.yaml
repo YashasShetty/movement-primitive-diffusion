@@ -1,0 +1,2 @@
+- +experiments/obstacle_avoidance=train_prodmp_transformer
+- wandb.entity=dummy

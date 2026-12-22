@@ -1,0 +1,260 @@
+dataset_config:
+  _target_: movement_primitive_diffusion.datasets.trajectory_dataset.SubsequenceTrajectoryDataset
+  _recursive_: false
+  subsequence_length: ${eval:'${t_obs}+${t_pred}-1'}
+  trajectory_dirs: null
+  keys:
+  - action
+  - agent_pos
+  - agent_vel
+  dt: ${eval:"1.0/30.0"}
+  target_dt: null
+  normalize_keys:
+  - action
+  - agent_pos
+  normalize_symmetrically: true
+  standardize_keys: []
+  scaler_values:
+    action:
+      min:
+      - 0.293
+      - -0.3
+      max:
+      - 0.707
+      - 0.38
+    agent_pos:
+      min:
+      - 0.293
+      - -0.3
+      max:
+      - 0.707
+      - 0.38
+    state:
+      min:
+      - 0.293
+      - -0.3
+      max:
+      - 0.707
+      - 0.38
+  image_keys: []
+  image_sizes: []
+  crop_sizes: []
+  calculate_velocities_from_to:
+  - - agent_pos
+    - agent_vel
+  - - action
+    - action_vel
+  recalculate_velocities_from_to:
+  - - agent_pos
+    - agent_vel
+  - - action
+    - action_vel
+workspace_config:
+  _target_: movement_primitive_diffusion.workspaces.obstacle_avoidance.obstacle_avoidance_vector_workspace.ObstacleAvoidanceEnvVectorWorkspace
+  _recursive_: false
+  t_act: ${t_act}
+  num_parallel_envs: 12
+  shared_memory: false
+  async_vector_env: true
+  show_images: false
+  video_dt: ${dataset_config.dt}
+  num_upload_successful_videos: 5
+  num_upload_failed_videos: 5
+  seed: 42
+  env_config:
+    _target_: movement_primitive_diffusion.workspaces.obstacle_avoidance.obstacle_avoidance_env.ObstacleAvoidanceEnv
+    _recursive_: false
+    scaler_config:
+      normalize_keys: ${dataset_config.normalize_keys}
+      normalize_symmetrically: ${dataset_config.normalize_symmetrically}
+      standardize_keys: ${dataset_config.standardize_keys}
+      scaler_values: null
+    observation_type: state
+    t_obs: ${t_obs}
+    sim_dt: 0.001
+    control_dt: ${dataset_config.dt}
+    time_limit: 150
+    workspace_limits_low:
+    - 0.293
+    - -0.3
+    - 0.11
+    workspace_limits_high:
+    - 0.707
+    - 0.38
+    - 0.13
+    render_mode: rgb_array
+    render_size:
+    - 480
+    - 480
+    camera_config:
+      distance: 1.1
+      yaw: 90
+      pitch: -45
+      lookat:
+      - 0.35
+      - 0.04
+      - 0.12
+    max_ik_iterations: 1000
+    use_null_space_ik: false
+performance_metric: successful_mode_entropy
+performance_direction: max
+device: auto
+t_obs: 3
+t_pred: 12
+t_act: 12
+predict_past: false
+train_split: 0.9
+dataset_fully_on_gpu: true
+trajectory_dir: obstacle_avoidance
+data_loader_config:
+  shuffle: true
+  pin_memory: false
+  num_workers: 0
+  batch_size: 256
+epochs: 3000
+early_stopping: false
+early_stopping_warmup_epochs: 300
+early_stopping_patience: 5
+eval_in_env_after_epochs: 100
+num_trajectories_in_env: 24
+save_distance: null
+group_from_overrides: false
+name_from_overrides: true
+ignore_in_name:
+- group
+- obstacle_avoidance
+wandb:
+  entity: dummy
+  project: dummy
+  group: mpd-transformer
+  mode: offline
+agent_config:
+  sigma_distribution_config:
+    _target_: movement_primitive_diffusion.distributions.RandLogLogistic
+    _recursive_: false
+    loc: 0.5
+    scale: 0.5
+    min_value: ${agent_config.sigma_min}
+    max_value: ${agent_config.sigma_max}
+  model_config:
+    inner_model_config:
+      prodmp_handler_config:
+        _target_: movement_primitive_diffusion.utils.mp_utils.ProDMPHandler
+        _recursive_: false
+        num_dof: ${agent_config.model_config.inner_model_config.action_size}
+        dt: ${dataset_config.dt}
+        precompute_dt: 0.01
+        traj_steps: ${t_pred}
+        weights_scale: 1.0
+        goal_scale: 1.0
+        num_basis: 12
+        tau_factor: 1.0
+        basis_bandwidth_factor: 9.0
+        alpha: 10.0
+        alpha_phase: 1.0
+        num_basis_outside: 0
+        mp_type: prodmp
+        learn_tau: false
+        learn_delay: false
+        relative_goal: true
+        auto_scale_basis: false
+        disable_goal: false
+        device: ${device}
+        traj_type: POSITION
+      _target_: movement_primitive_diffusion.models.prodmp_causal_transformer_inner_model.ProDMPCausalTransformerInnerModel
+      _recursive_: false
+      state_size: null
+      action_size: null
+      t_pred: ${t_pred}
+      t_obs: ${t_obs}
+      n_layers: 6
+      n_heads: 4
+      embedding_size: 256
+      n_cond_layers: 0
+      dropout_probability_embedding: 0.0
+      dropout_probability_attention: 0.3
+      sigma_embedding_config:
+        _target_: movement_primitive_diffusion.networks.sigma_embeddings.SinusoidalEmbedding
+        _recursive_: false
+        embedding_size: ${..embedding_size}
+        hidden_size_factor: 4
+    scaling_config:
+      _target_: movement_primitive_diffusion.models.scaling.TrajectoryKarrasScaling
+      _recursive_: false
+      sigma_data: 0.5
+    _target_: movement_primitive_diffusion.models.diffusion_model.DiffusionModel
+    _recursive_: false
+  sampler_config:
+    _target_: movement_primitive_diffusion.samplers.euler.EulerSampler
+    _recursive_: false
+  noise_scheduler_config:
+    _target_: movement_primitive_diffusion.noise_schedulers.ExponentialNoiseScheduler
+    _recursive_: false
+    sigma_min: ${agent_config.sigma_min}
+    sigma_max: ${agent_config.sigma_max}
+  _target_: movement_primitive_diffusion.agents.diffusion_agent.ProDMPDiffusionAgent
+  _recursive_: false
+  device: null
+  t_obs: ${t_obs}
+  predict_past: ${predict_past}
+  diffusion_steps: 3
+  sigma_min: 0.05
+  sigma_max: 10.0
+  use_ema: true
+  ema_config:
+    decay: 0.999
+    min_decay: 0.0
+    update_after_step: 0
+    use_ema_warmup: true
+    inv_gamma: 1.0
+    power: 0.75
+  optimizer_config:
+    _target_: torch.optim.AdamW
+    lr: 0.0001
+    betas:
+    - 0.95
+    - 0.999
+    eps: 1.0e-08
+    weight_decay: 1.0e-06
+  lr_scheduler_config:
+    _target_: movement_primitive_diffusion.utils.lr_scheduler.get_scheduler
+    name: cosine
+    num_warmup_steps: 500
+    num_training_steps: null
+    last_epoch: -1
+  special_optimizer_function: true
+  special_optimizer_config:
+    model_weight_decay: 0.001
+    encoder_weight_decay: 1.0e-06
+    learning_rate: 0.0001
+    betas:
+    - 0.95
+    - 0.999
+    eps: 1.0e-08
+  process_batch_config:
+    _target_: movement_primitive_diffusion.datasets.process_batch.ProcessBatchProDMP
+    _recursive_: false
+    t_obs: ${t_obs}
+    t_pred: ${t_pred}
+    relative_action_values: false
+    predict_past: ${predict_past}
+    action_keys:
+    - key: action
+      feature_size: null
+    observation_keys: null
+    initial_values_come_from_action_data: true
+    initial_position_keys:
+    - action
+    initial_velocity_keys:
+    - action_vel
+  encoder_config:
+    _target_: movement_primitive_diffusion.encoder.Encoder
+    _recursive_: false
+    t_obs: ${t_obs}
+    network_configs:
+    - observation_key: agent_pos
+      feature_size: null
+      network_config:
+        _target_: movement_primitive_diffusion.networks.layers.PassThrough
+    aggregator_config:
+      _target_: movement_primitive_diffusion.aggregators.concatenate.ConcatenateAggregator

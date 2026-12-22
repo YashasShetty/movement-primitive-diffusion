@@ -1,0 +1,7 @@
+- +experiments/bimanual_tissue_manipulation=train_prodmp_transformer
+- wandb.entity=dummy
+- wandb.project=dummy
+- wandb.mode=offline
+- train_trajectory_dir=bimanual_tissue_manipulation_fem_dart_train
+- val_trajectory_dir=bimanual_tissue_manipulation_fem_val
+- +workspace_config.env_config.create_scene_kwargs={tissue_mass:50,tissue_material:fem,tissue_young_modulus:38,tissue_poisson_ratio:0.45}

@@ -1,0 +1,13 @@
+config: outputs/2026-10-17/14-50-35/.hydra/config.yaml
+weights: wandb/offline-run-20261017_145215-qw2keiph/files/best_model.pth
+young_moduli:
+- 100
+- 10000
+- 20000
+seeds:
+- 1
+- 2
+- 3
+num_trajectories: 50
+num_parallel_envs: 15
+to_change: {}

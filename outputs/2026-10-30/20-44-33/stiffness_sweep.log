@@ -1,0 +1,5 @@
+[2026-10-30 20:44:35,786][__main__][INFO] - Evaluating young_modulus=6000 seed=1
+[2026-10-30 20:44:35,860][OpenGL.acceleratesupport][INFO] - No OpenGL_accelerate module loaded: No module named 'OpenGL_accelerate'
+[2026-10-30 20:44:35,862][OpenGL.acceleratesupport][INFO] - No OpenGL_accelerate module loaded: No module named 'OpenGL_accelerate'
+[2026-10-30 20:45:23,102][__main__][INFO] - young_modulus=6000 seed=1 success_rate=1.000 mean_peak_tissue_force=25.683 mean_peak_gallbladder_strain=5.2564
+[2026-10-30 20:45:23,104][__main__][INFO] - Results written to /home/yashas/Desktop/RL_RAS/movement-primitive-diffusion/outputs/2026-10-30/20-44-33

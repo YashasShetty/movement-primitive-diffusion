@@ -1,0 +1,7 @@
+- config=outputs/2026-11-08_train_BTM_fem_dart_baseline_prodmp_transformer/.hydra/config.yaml
+- weights=wandb/offline-run-20261108_040108-epatkmtc/files/best_model.pth
+- stiffness_key=tissue_young_modulus
+- young_moduli=[3.8,7.6,19,38,76,190,380,3800]
+- seeds=[1,2]
+- num_trajectories=-1
+- +scene_kwargs={tissue_mass:50,tissue_material:fem,tissue_poisson_ratio:0.45}

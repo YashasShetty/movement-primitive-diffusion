@@ -1,0 +1,5 @@
+[2026-10-30 20:41:11,502][__main__][INFO] - Round 0: workspace_seed=100001 young_moduli=[3797.1, 1960.4]
+[2026-10-30 20:41:11,580][OpenGL.acceleratesupport][INFO] - No OpenGL_accelerate module loaded: No module named 'OpenGL_accelerate'
+[2026-10-30 20:41:11,582][OpenGL.acceleratesupport][INFO] - No OpenGL_accelerate module loaded: No module named 'OpenGL_accelerate'
+[2026-10-30 20:43:37,112][__main__][INFO] - Round 0: success_rate=0.500, 4 episodes recorded so far
+[2026-10-30 20:43:37,116][__main__][INFO] - 4 trajectories written to /tmp/claude-1000/-home-yashas-Desktop-RL-RAS-movement-primitive-diffusion/cf566f03-f2e6-48a8-b59f-fba72f72b4c8/scratchpad/rollouts_smoke

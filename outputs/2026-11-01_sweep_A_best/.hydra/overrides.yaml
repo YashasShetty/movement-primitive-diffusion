@@ -1,0 +1,3 @@
+- config=outputs/2026-10-31_train_A_train_prodmp_transformer_mixed_E/.hydra/config.yaml
+- weights=wandb/offline-run-20261031_203546-x0bi9j89/files/best_model.pth
+- young_moduli=[100,375,750,1500,3000,6000,10000,20000]

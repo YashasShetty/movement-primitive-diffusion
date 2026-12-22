@@ -1,0 +1,6 @@
+- config=outputs/2026-10-17/14-50-35/.hydra/config.yaml
+- weights=wandb/offline-run-20261017_145215-qw2keiph/files/best_model.pth
+- trajectory_dir=/tmp/claude-1000/-home-yashas-Desktop-RL-RAS-movement-primitive-diffusion/cf566f03-f2e6-48a8-b59f-fba72f72b4c8/scratchpad/rollouts_smoke
+- num_rounds=1
+- num_parallel_envs=2
+- episodes_per_env=2

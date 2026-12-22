@@ -1,0 +1,290 @@
+dataset_config:
+  _target_: movement_primitive_diffusion.datasets.trajectory_dataset.SubsequenceTrajectoryDataset
+  _recursive_: false
+  ignore_shorter_trajectories: true
+  subsequence_length: ${eval:'${t_obs}+${t_pred}-1'}
+  trajectory_dirs: null
+  keys:
+  - right_pd_state
+  - right_pd_velocity
+  - left_pd_state
+  - left_pd_velocity
+  - right_pd_state_action
+  - right_pd_velocity_action
+  - left_pd_state_action
+  - left_pd_velocity_action
+  - target_positions_in_image
+  - marker_positions_in_image
+  dt: 0.1
+  target_dt: null
+  normalize_keys:
+  - right_pd_state
+  - left_pd_state
+  - right_pd_state_action
+  - left_pd_state_action
+  normalize_symmetrically: true
+  standardize_keys: false
+  scaler_values:
+    right_pd_state:
+      min: null
+      max: null
+    left_pd_state:
+      min: null
+      max: null
+    right_pd_state_action:
+      min: null
+      max: null
+    left_pd_state_action:
+      min: null
+      max: null
+  recalculate_velocities_from_to:
+  - - right_pd_state
+    - right_pd_velocity
+  - - left_pd_state
+    - left_pd_velocity
+  - - right_pd_state_action
+    - right_pd_velocity_action
+  - - left_pd_state_action
+    - left_pd_velocity_action
+  image_sizes:
+  - - 84
+    - 84
+  crop_sizes:
+  - - 76
+    - 76
+workspace_config:
+  _target_: movement_primitive_diffusion.workspaces.bimanual_tissue_manipulation.bimanual_tissue_manipulation_vector_workspace.BimanualTissueManipulationEnvVectorWorkspace
+  _recursive_: false
+  t_act: ${t_act}
+  num_parallel_envs: 15
+  shared_memory: false
+  async_vector_env: true
+  show_images: false
+  tissue_force_threshold: null
+  num_upload_successful_videos: 10
+  num_upload_failed_videos: 10
+  val_trajectory_dir: ${val_trajectory_dir}
+  env_config:
+    _target_: movement_primitive_diffusion.workspaces.bimanual_tissue_manipulation.compat_layer.BimanualTissueManipulationEnvCompatLayer
+    _recursive_: false
+    rgb_image_size: ${dataset_config.image_sizes}
+    rgb_image_crop_size: ${dataset_config.crop_sizes}
+    t_obs: ${t_obs}
+    time_step: 0.01
+    frame_skip: 10
+    render_mode: HEADLESS
+    maximum_state_velocity: 25.0
+    image_shape:
+    - 200
+    - 200
+    observation_type: RGB
+    action_type: POSITION
+    settle_steps: 50
+    marker_radius: 3.0
+    target_radius: 3.0
+    randomize_marker: false
+    randomize_target: true
+    time_limit: 150
+    scaler_config:
+      normalize_keys: ${dataset_config.normalize_keys}
+      normalize_symmetrically: ${dataset_config.normalize_symmetrically}
+      standardize_keys: ${dataset_config.standardize_keys}
+      scaler_values: null
+    reward_amount_dict:
+      sum_distance_markers_to_target: -0.002
+      sum_delta_distance_markers_to_target: -0.4
+      sum_markers_at_target: 0.004
+      successful_task: 100.0
+    create_scene_kwargs:
+      tissue_mass: 50
+      tissue_material: fem
+      tissue_young_modulus: 38
+      tissue_poisson_ratio: 0.45
+performance_metric: success_rate
+performance_direction: max
+device: auto
+t_obs: 3
+t_pred: 12
+t_act: 12
+predict_past: false
+train_split: null
+trajectory_dir: null
+dataset_fully_on_gpu: true
+fixed_split: true
+train_trajectory_dir: bimanual_tissue_manipulation_fem_dart_train
+val_trajectory_dir: bimanual_tissue_manipulation_fem_val
+num_trajectories: 150
+data_loader_config:
+  shuffle: true
+  pin_memory: false
+  num_workers: 0
+  batch_size: 256
+epochs: 3000
+early_stopping: false
+eval_in_env_after_epochs: 100
+num_trajectories_in_env: -1
+save_distance: null
+group_from_overrides: false
+name_from_overrides: true
+ignore_in_name:
+- group
+- bimanual_tissue_manipulation
+wandb:
+  entity: dummy
+  project: dummy
+  group: mpd-transformer
+  mode: offline
+agent_config:
+  sigma_distribution_config:
+    _target_: movement_primitive_diffusion.distributions.RandLogLogistic
+    _recursive_: false
+    loc: 0.5
+    scale: 0.5
+    min_value: ${agent_config.sigma_min}
+    max_value: ${agent_config.sigma_max}
+  model_config:
+    inner_model_config:
+      prodmp_handler_config:
+        _target_: movement_primitive_diffusion.utils.mp_utils.ProDMPHandler
+        _recursive_: false
+        num_dof: ${agent_config.model_config.inner_model_config.action_size}
+        dt: ${dataset_config.dt}
+        precompute_dt: 0.01
+        traj_steps: ${t_pred}
+        weights_scale: 1.0
+        goal_scale: 1.0
+        num_basis: 3
+        tau_factor: 1.0
+        basis_bandwidth_factor: 9.0
+        alpha: 10.0
+        alpha_phase: 1.0
+        num_basis_outside: 0
+        mp_type: prodmp
+        learn_tau: false
+        learn_delay: false
+        relative_goal: true
+        auto_scale_basis: false
+        disable_goal: false
+        device: ${device}
+        traj_type: POSITION
+      _target_: movement_primitive_diffusion.models.prodmp_causal_transformer_inner_model.ProDMPCausalTransformerInnerModel
+      _recursive_: false
+      state_size: null
+      action_size: null
+      t_pred: ${t_pred}
+      t_obs: ${t_obs}
+      n_layers: 6
+      n_heads: 4
+      embedding_size: 256
+      n_cond_layers: 0
+      dropout_probability_embedding: 0.0
+      dropout_probability_attention: 0.3
+      sigma_embedding_config:
+        _target_: movement_primitive_diffusion.networks.sigma_embeddings.SinusoidalEmbedding
+        _recursive_: false
+        embedding_size: ${..embedding_size}
+        hidden_size_factor: 4
+    scaling_config:
+      _target_: movement_primitive_diffusion.models.scaling.TrajectoryKarrasScaling
+      _recursive_: false
+      sigma_data: 0.5
+    _target_: movement_primitive_diffusion.models.diffusion_model.DiffusionModel
+    _recursive_: false
+  sampler_config:
+    _target_: movement_primitive_diffusion.samplers.euler.EulerSampler
+    _recursive_: false
+  noise_scheduler_config:
+    _target_: movement_primitive_diffusion.noise_schedulers.ExponentialNoiseScheduler
+    _recursive_: false
+    sigma_min: ${agent_config.sigma_min}
+    sigma_max: ${agent_config.sigma_max}
+  _target_: movement_primitive_diffusion.agents.diffusion_agent.ProDMPDiffusionAgent
+  _recursive_: false
+  device: null
+  t_obs: ${t_obs}
+  predict_past: ${predict_past}
+  diffusion_steps: 3
+  sigma_min: 0.05
+  sigma_max: 10.0
+  use_ema: true
+  ema_config:
+    decay: 0.999
+    min_decay: 0.0
+    update_after_step: 0
+    use_ema_warmup: true
+    inv_gamma: 1.0
+    power: 0.75
+  optimizer_config:
+    _target_: torch.optim.AdamW
+    lr: 0.0001
+    betas:
+    - 0.95
+    - 0.999
+    eps: 1.0e-08
+    weight_decay: 1.0e-06
+  lr_scheduler_config:
+    _target_: movement_primitive_diffusion.utils.lr_scheduler.get_scheduler
+    name: cosine
+    num_warmup_steps: 500
+    num_training_steps: null
+    last_epoch: -1
+  special_optimizer_function: true
+  special_optimizer_config:
+    model_weight_decay: 0.001
+    encoder_weight_decay: 1.0e-06
+    learning_rate: 0.0001
+    betas:
+    - 0.95
+    - 0.999
+    eps: 1.0e-08
+  process_batch_config:
+    _target_: movement_primitive_diffusion.datasets.process_batch.ProcessBatchProDMP
+    _recursive_: false
+    t_obs: ${t_obs}
+    t_pred: ${t_pred}
+    relative_action_values: false
+    predict_past: ${predict_past}
+    action_keys:
+    - key: left_pd_state_action
+      feature_size: null
+    - key: right_pd_state_action
+      feature_size: null
+    observation_keys: null
+    initial_values_come_from_action_data: true
+    initial_position_keys:
+    - left_pd_state_action
+    - right_pd_state_action
+    initial_velocity_keys:
+    - left_pd_velocity_action
+    - right_pd_velocity_action
+  encoder_config:
+    _target_: movement_primitive_diffusion.encoder.Encoder
+    _recursive_: false
+    t_obs: ${t_obs}
+    network_configs:
+    - observation_key: left_pd_state
+      feature_size: null
+      network_config:
+        _target_: movement_primitive_diffusion.networks.layers.PassThrough
+    - observation_key: right_pd_state
+      feature_size: null
+      network_config:
+        _target_: movement_primitive_diffusion.networks.layers.PassThrough
+    - observation_key: left_pd_velocity
+      feature_size: null
+      network_config:
+        _target_: movement_primitive_diffusion.networks.layers.PassThrough
+    - observation_key: right_pd_velocity
+      feature_size: null
+      network_config:
+        _target_: movement_primitive_diffusion.networks.layers.PassThrough
+    - observation_key: target_positions_in_image
+      feature_size: null
+      network_config:
+        _target_: movement_primitive_diffusion.networks.layers.PassThrough
+    - observation_key: marker_positions_in_image
+      feature_size: null
+      network_config:
+        _target_: movement_primitive_diffusion.networks.layers.PassThrough
+    aggregator_config:
+      _target_: movement_primitive_diffusion.aggregators.concatenate.ConcatenateAggregator

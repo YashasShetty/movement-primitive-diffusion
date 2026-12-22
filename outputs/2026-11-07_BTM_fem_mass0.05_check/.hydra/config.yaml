@@ -1,0 +1,15 @@
+config: outputs/2026-11-05_train_BTM_baseline_prodmp_transformer/.hydra/config.yaml
+weights: wandb/offline-run-20261105_082823-6ptwb81q/files/best_model.pth
+stiffness_key: tissue_young_modulus
+young_moduli:
+- 38
+- 3800
+scene_kwargs:
+  tissue_material: fem
+  tissue_poisson_ratio: 0.45
+seeds:
+- 1
+- 2
+num_trajectories: -1
+num_parallel_envs: 15
+to_change: {}

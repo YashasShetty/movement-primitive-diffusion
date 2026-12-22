@@ -1,0 +1,11 @@
+config: outputs/2026-10-17/14-50-35/.hydra/config.yaml
+weights: wandb/offline-run-20261017_145215-qw2keiph/files/best_model.pth
+trajectory_dir: data/grasp_lift_touch_rollouts/wide_150_15000_seed100
+young_modulus_range:
+- 150
+- 15000
+num_rounds: 20
+num_parallel_envs: 15
+episodes_per_env: 2
+seed: 100
+to_change: {}

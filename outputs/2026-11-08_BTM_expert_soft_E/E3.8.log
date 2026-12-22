@@ -1,0 +1,264 @@
+---------------------------------------
+Checking SOFA_ROOT and SOFAPYTHON3_ROOT
+Using environment variable SOFA_ROOT: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA
+---------------------------------------
+/home/yashas/miniconda3/envs/mpd/lib/python3.10/site-packages/gymnasium/spaces/box.py:231: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/yashas/miniconda3/envs/mpd/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Engine.Select.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.SolidMechanics.Spring.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.LinearSolver.Direct.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/plugins/ArticulatedSystemPlugin/lib/libArticulatedSystemPlugin.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Constraint.Projective.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Visual.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.SceneUtility.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Collision.Geometry.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.ODESolver.Forward.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.IO.Mesh.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.StateContainer.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Topology.Container.Grid.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.GL.Component.Shader.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.GL.Component.Rendering3D.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Engine.Transform.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Topology.Container.Dynamic.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Topology.Mapping.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Constraint.Lagrangian.Correction.so
+[INFO]    [SofaPython3] Initializing with python version 3.10.21 (main, Aug 27 2026, 14:42:07) [GCC 14.3.0]
+<string>:2: DeprecationWarning: scipy.misc is deprecated and will be removed in 2.0.0
+[INFO]    [SofaPython3] Added '/home/yashas/Desktop/RL_RAS/sofa_env/SOFA/plugins/SofaPython3/lib/python3/site-packages' to sys.path
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/plugins/SofaPython3/lib/libSofaPython3.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Collision.Detection.Intersection.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.LinearSolver.Iterative.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.MechanicalLoad.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Mapping.Linear.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.AnimationLoop.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.ODESolver.Backward.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Constraint.Lagrangian.Model.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Topology.Container.Constant.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Mapping.NonLinear.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Setting.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Constraint.Lagrangian.Solver.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Collision.Response.Contact.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Mass.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Collision.Detection.Algorithm.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.SolidMechanics.FEM.Elastic.so
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+/home/yashas/miniconda3/envs/mpd/lib/python3.10/site-packages/gymnasium/spaces/box.py:231: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/yashas/miniconda3/envs/mpd/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+Jacobian (rows: marker x, y, x, y; columns: left pan, left depth, right pan, right depth):
+[[ 0.017 -0.016 -0.    -0.   ]
+ [-0.02   0.038 -0.    -0.   ]
+ [ 0.     0.     0.025  0.009]
+ [-0.    -0.     0.049  0.033]]
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [BoxROI(bb_bottom_edge)] No rest position yet defined. Box might not work properly. 
+This may be caused by an early call of init() on the box before  
+the mesh or the MechanicalObject of the node was initialized too
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [LightManager(LightManager)] No OglShadowShaders found ; shadow will be disabled.
+[ERROR]   [UniformMass(UniformMass)] TopologyData: indices already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UniformMass(UniformMass)] totalMass value overriding the value of the attribute vertexMass. 
+vertexMass = totalMass / nb_dofs. 
+To remove this warning you need to set either totalMass or vertexMass data field, but not both.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleInfo already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[ERROR]   [TriangularFEMForceFieldOptim(TriangularFEMForceFieldOptim)] TopologyData: triangleState already has a TopologyDataHandler. createTopologyHandler should only be called once at init of the TopologyData.
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+[WARNING] [UncoupledConstraintCorrection(UncoupledConstraintCorrection)] Default compliance is not set and no UniformMass is found to evaluate the compliance matrix
+{'source': 'trajectory_000', 'successful': False, 'steps': 150, 'final_distance_max': 52.061999997415526, 'peak_p99_strain': 5.654142953828302}
+{'source': 'trajectory_001', 'successful': False, 'steps': 150, 'final_distance_max': 55.62606653444228, 'peak_p99_strain': 5.506481770230465}
+{'source': 'trajectory_002', 'successful': False, 'steps': 150, 'final_distance_max': 36.08437149699726, 'peak_p99_strain': 5.240151693274195}
+{'source': 'trajectory_003', 'successful': False, 'steps': 150, 'final_distance_max': 43.09130054034557, 'peak_p99_strain': 5.541553164854208}
+{'source': 'trajectory_004', 'successful': False, 'steps': 150, 'final_distance_max': 42.21252523951608, 'peak_p99_strain': 5.61369148300038}
+{'source': 'trajectory_005', 'successful': False, 'steps': 150, 'final_distance_max': 47.89843839886476, 'peak_p99_strain': 5.4822386902318705}
+{'source': 'trajectory_006', 'successful': False, 'steps': 150, 'final_distance_max': 35.99530947270233, 'peak_p99_strain': 5.400364596655468}
+{'source': 'trajectory_007', 'successful': False, 'steps': 150, 'final_distance_max': 36.36464870552047, 'peak_p99_strain': 5.236146693558253}
+{'source': 'trajectory_008', 'successful': False, 'steps': 150, 'final_distance_max': 33.49960493281975, 'peak_p99_strain': 4.665852821339404}
+{'source': 'trajectory_009', 'successful': False, 'steps': 150, 'final_distance_max': 38.79641486715465, 'peak_p99_strain': 5.38692909760953}
+{'source': 'trajectory_010', 'successful': False, 'steps': 150, 'final_distance_max': 23.819183983170316, 'peak_p99_strain': 4.832047864348611}
+{'source': 'trajectory_011', 'successful': False, 'steps': 150, 'final_distance_max': 44.499760653006234, 'peak_p99_strain': 5.604254724602532}
+{'source': 'trajectory_012', 'successful': False, 'steps': 150, 'final_distance_max': 35.30689935669512, 'peak_p99_strain': 4.521945039162771}
+{'source': 'trajectory_013', 'successful': False, 'steps': 150, 'final_distance_max': 31.222814174104272, 'peak_p99_strain': 4.643609024150309}
+{'source': 'trajectory_014', 'successful': False, 'steps': 150, 'final_distance_max': 32.61137102468273, 'peak_p99_strain': 4.800982852788552}
+{'source': 'trajectory_015', 'successful': False, 'steps': 150, 'final_distance_max': 35.2873352804824, 'peak_p99_strain': 5.17561563307042}
+{'source': 'trajectory_016', 'successful': False, 'steps': 150, 'final_distance_max': 53.78456780865961, 'peak_p99_strain': 5.557556803255743}
+{'source': 'trajectory_017', 'successful': False, 'steps': 150, 'final_distance_max': 44.209018921369406, 'peak_p99_strain': 5.630395506811783}
+{'source': 'trajectory_018', 'successful': False, 'steps': 150, 'final_distance_max': 45.41167251268534, 'peak_p99_strain': 5.253521537462213}
+{'source': 'trajectory_019', 'successful': False, 'steps': 150, 'final_distance_max': 30.209304698924047, 'peak_p99_strain': 4.572449203650483}
+{'source': 'trajectory_020', 'successful': False, 'steps': 150, 'final_distance_max': 53.47249459461485, 'peak_p99_strain': 5.441087569331217}
+{'source': 'trajectory_021', 'successful': False, 'steps': 150, 'final_distance_max': 28.510514377019163, 'peak_p99_strain': 5.438695819897786}
+{'source': 'trajectory_022', 'successful': False, 'steps': 150, 'final_distance_max': 47.20425556799574, 'peak_p99_strain': 5.4027229062716104}
+{'source': 'trajectory_023', 'successful': False, 'steps': 150, 'final_distance_max': 53.85988699910784, 'peak_p99_strain': 5.616795047655947}
+{'source': 'trajectory_024', 'successful': False, 'steps': 150, 'final_distance_max': 19.426592859558873, 'peak_p99_strain': 4.606763563498587}
+{'source': 'trajectory_025', 'successful': False, 'steps': 150, 'final_distance_max': 24.72902615219732, 'peak_p99_strain': 4.719546540066114}
+{'source': 'trajectory_026', 'successful': False, 'steps': 150, 'final_distance_max': 43.51915385637091, 'peak_p99_strain': 5.180615184892633}
+{'source': 'trajectory_027', 'successful': False, 'steps': 150, 'final_distance_max': 42.18028368436092, 'peak_p99_strain': 4.638435166009168}
+{'source': 'trajectory_028', 'successful': False, 'steps': 150, 'final_distance_max': 26.25032711668414, 'peak_p99_strain': 4.452243946856219}
+{'source': 'trajectory_029', 'successful': False, 'steps': 150, 'final_distance_max': 39.70128587201183, 'peak_p99_strain': 4.458904261497511}
+{'source': 'trajectory_030', 'successful': False, 'steps': 150, 'final_distance_max': 41.04157101617945, 'peak_p99_strain': 4.628656182904316}
+{'source': 'trajectory_031', 'successful': False, 'steps': 150, 'final_distance_max': 39.9677794050463, 'peak_p99_strain': 4.599154650410999}
+{'source': 'trajectory_032', 'successful': False, 'steps': 150, 'final_distance_max': 49.41891592770163, 'peak_p99_strain': 5.023084071082161}
+{'source': 'trajectory_033', 'successful': False, 'steps': 150, 'final_distance_max': 25.71396911945384, 'peak_p99_strain': 4.733900432399366}
+{'source': 'trajectory_034', 'successful': False, 'steps': 150, 'final_distance_max': 23.19281272120835, 'peak_p99_strain': 4.785334112621396}
+{'source': 'trajectory_035', 'successful': False, 'steps': 150, 'final_distance_max': 39.96344057152501, 'peak_p99_strain': 4.840464219586571}
+{'source': 'trajectory_036', 'successful': False, 'steps': 150, 'final_distance_max': 40.362523839993806, 'peak_p99_strain': 4.461578195945951}
+{'source': 'trajectory_037', 'successful': False, 'steps': 150, 'final_distance_max': 57.66448339666548, 'peak_p99_strain': 5.667416229835103}
+{'source': 'trajectory_038', 'successful': False, 'steps': 150, 'final_distance_max': 38.89715524794979, 'peak_p99_strain': 5.462453172970631}
+{'source': 'trajectory_039', 'successful': False, 'steps': 150, 'final_distance_max': 41.49728608661462, 'peak_p99_strain': 5.6758456570320455}
+{'source': 'trajectory_040', 'successful': False, 'steps': 150, 'final_distance_max': 52.03868792468035, 'peak_p99_strain': 5.360483817726612}
+{'source': 'trajectory_041', 'successful': False, 'steps': 150, 'final_distance_max': 46.44099391332968, 'peak_p99_strain': 5.024476995035064}
+{'source': 'trajectory_042', 'successful': False, 'steps': 150, 'final_distance_max': 36.76615716040644, 'peak_p99_strain': 5.400190947195391}
+{'source': 'trajectory_043', 'successful': False, 'steps': 150, 'final_distance_max': 32.21506574440669, 'peak_p99_strain': 4.72862932585366}
+{'source': 'trajectory_044', 'successful': False, 'steps': 150, 'final_distance_max': 34.97627904913374, 'peak_p99_strain': 4.692299030537501}
+{'source': 'trajectory_045', 'successful': False, 'steps': 150, 'final_distance_max': 35.20596560539263, 'peak_p99_strain': 5.4483721413835955}
+{'source': 'trajectory_046', 'successful': False, 'steps': 150, 'final_distance_max': 46.70607335947293, 'peak_p99_strain': 5.670104366063807}
+{'source': 'trajectory_047', 'successful': False, 'steps': 150, 'final_distance_max': 41.871975061287905, 'peak_p99_strain': 5.681984506340464}
+{'source': 'trajectory_048', 'successful': False, 'steps': 150, 'final_distance_max': 20.336507359391387, 'peak_p99_strain': 4.739650713820772}
+{'source': 'trajectory_049', 'successful': False, 'steps': 150, 'final_distance_max': 50.5219748405488, 'peak_p99_strain': 5.605829803930542}
+{'source': 'trajectory_050', 'successful': False, 'steps': 150, 'final_distance_max': 42.694010323603536, 'peak_p99_strain': 4.724242818901659}
+{'source': 'trajectory_051', 'successful': False, 'steps': 150, 'final_distance_max': 45.278214545907424, 'peak_p99_strain': 5.393026688696396}
+{'source': 'trajectory_052', 'successful': False, 'steps': 150, 'final_distance_max': 39.65341380737625, 'peak_p99_strain': 5.646077217491857}
+{'source': 'trajectory_053', 'successful': False, 'steps': 150, 'final_distance_max': 44.37317657229505, 'peak_p99_strain': 5.597193620877988}
+{'source': 'trajectory_054', 'successful': False, 'steps': 150, 'final_distance_max': 40.82280439256077, 'peak_p99_strain': 5.453769546539093}
+{'source': 'trajectory_055', 'successful': False, 'steps': 150, 'final_distance_max': 33.93855381244425, 'peak_p99_strain': 5.216627495969745}
+{'source': 'trajectory_056', 'successful': False, 'steps': 150, 'final_distance_max': 48.84335219918554, 'peak_p99_strain': 5.541145514787103}
+{'source': 'trajectory_057', 'successful': False, 'steps': 150, 'final_distance_max': 43.493936748041875, 'peak_p99_strain': 5.634185792015325}
+{'source': 'trajectory_058', 'successful': False, 'steps': 150, 'final_distance_max': 40.35821720780397, 'peak_p99_strain': 5.568058832434701}
+{'source': 'trajectory_059', 'successful': False, 'steps': 150, 'final_distance_max': 57.69244517582046, 'peak_p99_strain': 5.770744286461451}
+{'source': 'trajectory_060', 'successful': False, 'steps': 150, 'final_distance_max': 10.205529827457513, 'peak_p99_strain': 4.827110131243977}
+{'source': 'trajectory_061', 'successful': False, 'steps': 150, 'final_distance_max': 40.22655411561543, 'peak_p99_strain': 5.369064412355021}
+{'source': 'trajectory_062', 'successful': False, 'steps': 150, 'final_distance_max': 28.466523243898067, 'peak_p99_strain': 4.623291327391434}
+{'source': 'trajectory_063', 'successful': False, 'steps': 150, 'final_distance_max': 52.91351396208829, 'peak_p99_strain': 5.659160657384503}
+{'source': 'trajectory_064', 'successful': False, 'steps': 150, 'final_distance_max': 17.679754019899725, 'peak_p99_strain': 4.632526811410529}
+{'source': 'trajectory_065', 'successful': False, 'steps': 150, 'final_distance_max': 27.418509964898615, 'peak_p99_strain': 4.58575496127819}
+{'source': 'trajectory_066', 'successful': False, 'steps': 150, 'final_distance_max': 34.216255017114804, 'peak_p99_strain': 5.104642313086707}
+{'source': 'trajectory_067', 'successful': False, 'steps': 150, 'final_distance_max': 42.11379245938145, 'peak_p99_strain': 5.406687280366672}
+{'source': 'trajectory_068', 'successful': False, 'steps': 150, 'final_distance_max': 49.563876663535254, 'peak_p99_strain': 5.57383080241927}
+{'source': 'trajectory_069', 'successful': False, 'steps': 150, 'final_distance_max': 31.4834802019358, 'peak_p99_strain': 5.248228755838826}
+{'source': 'trajectory_070', 'successful': False, 'steps': 150, 'final_distance_max': 48.54526237231337, 'peak_p99_strain': 5.291735376143999}
+{'source': 'trajectory_071', 'successful': False, 'steps': 150, 'final_distance_max': 53.45586166917507, 'peak_p99_strain': 5.864091273889643}
+{'source': 'trajectory_072', 'successful': False, 'steps': 150, 'final_distance_max': 23.017250522550977, 'peak_p99_strain': 4.4880115178866}
+{'source': 'trajectory_073', 'successful': False, 'steps': 150, 'final_distance_max': 42.073012692745415, 'peak_p99_strain': 5.580476853761075}
+{'source': 'trajectory_074', 'successful': False, 'steps': 150, 'final_distance_max': 46.023671778954714, 'peak_p99_strain': 5.576592811232707}
+{'source': 'trajectory_075', 'successful': False, 'steps': 150, 'final_distance_max': 30.573232042890996, 'peak_p99_strain': 4.456119028404542}
+{'source': 'trajectory_076', 'successful': False, 'steps': 150, 'final_distance_max': 40.42129429928467, 'peak_p99_strain': 4.690998196054731}
+{'source': 'trajectory_077', 'successful': False, 'steps': 150, 'final_distance_max': 43.54137232338459, 'peak_p99_strain': 4.513060849559535}
+{'source': 'trajectory_078', 'successful': False, 'steps': 150, 'final_distance_max': 47.84059257272237, 'peak_p99_strain': 5.043863871904121}
+{'source': 'trajectory_079', 'successful': False, 'steps': 150, 'final_distance_max': 32.43533255920722, 'peak_p99_strain': 5.523672714195616}
+{'source': 'trajectory_080', 'successful': False, 'steps': 150, 'final_distance_max': 31.339411452437957, 'peak_p99_strain': 4.8590268944307775}
+{'source': 'trajectory_081', 'successful': False, 'steps': 150, 'final_distance_max': 19.830974647825144, 'peak_p99_strain': 4.477455370637031}
+{'source': 'trajectory_082', 'successful': False, 'steps': 150, 'final_distance_max': 37.270884400635794, 'peak_p99_strain': 4.471058636220984}
+{'source': 'trajectory_083', 'successful': False, 'steps': 150, 'final_distance_max': 36.08208917486684, 'peak_p99_strain': 5.494104621664551}
+{'source': 'trajectory_084', 'successful': False, 'steps': 150, 'final_distance_max': 34.8975161715394, 'peak_p99_strain': 5.1239752883626}
+{'source': 'trajectory_085', 'successful': False, 'steps': 150, 'final_distance_max': 31.162556758962694, 'peak_p99_strain': 4.731796729321401}
+{'source': 'trajectory_086', 'successful': False, 'steps': 150, 'final_distance_max': 12.35647293847188, 'peak_p99_strain': 4.804767157216533}
+{'source': 'trajectory_087', 'successful': False, 'steps': 150, 'final_distance_max': 13.855068473873247, 'peak_p99_strain': 4.8496165875167705}
+{'source': 'trajectory_088', 'successful': False, 'steps': 150, 'final_distance_max': 57.8856083260791, 'peak_p99_strain': 5.531697814412005}
+written 0, attempted 89, success 0.000, median steps nan, median peak p99 strain 5.240

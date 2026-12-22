@@ -1,0 +1,2 @@
+- config=wandb/latest-run/files/config.yaml
+- weights=wandb/latest-run/files/best_model.pth

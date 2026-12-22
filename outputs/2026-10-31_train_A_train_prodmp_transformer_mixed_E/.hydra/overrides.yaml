@@ -1,0 +1,4 @@
+- +experiments/grasp_lift_touch=train_prodmp_transformer_mixed_E
+- wandb.entity=dummy
+- wandb.project=dummy
+- wandb.mode=offline

@@ -1,0 +1,309 @@
+dataset_config:
+  _target_: movement_primitive_diffusion.datasets.trajectory_dataset.SubsequenceTrajectoryDataset
+  _recursive_: false
+  subsequence_length: ${eval:'${t_obs}+${t_pred}-1'}
+  trajectory_dirs: null
+  keys:
+  - phase
+  - gallbladder_state_normalized
+  - gripper_tpsda_state_action
+  - cauter_tpsd_state_action
+  - gripper_tpsda_velocity_action
+  - cauter_tpsd_velocity_action
+  - gripper_tpsda_state
+  - cauter_tpsd_state
+  - gripper_tpsda_velocity
+  - cauter_tpsd_velocity
+  dt: 0.1
+  target_dt: null
+  normalize_keys:
+  - gripper_tpsda_state_action
+  - cauter_tpsd_state_action
+  - gripper_tpsda_state
+  - cauter_tpsd_state
+  normalize_symmetrically: true
+  standardize_keys: false
+  scaler_values:
+    gripper_tpsda_state_action:
+      min: null
+      max: null
+    cauter_tpsd_state_action:
+      min: null
+      max: null
+    gripper_tpsda_state:
+      min: null
+      max: null
+    cauter_tpsd_state:
+      min: null
+      max: null
+    phase:
+      min: null
+      max: null
+  recalculate_velocities_from_to:
+  - - gripper_tpsda_state_action
+    - gripper_tpsda_velocity_action
+  - - cauter_tpsd_state_action
+    - cauter_tpsd_velocity_action
+  - - gripper_tpsda_state
+    - gripper_tpsda_velocity
+  - - cauter_tpsd_state
+    - cauter_tpsd_velocity
+  image_sizes:
+  - - 84
+    - 84
+  crop_sizes:
+  - - 76
+    - 76
+workspace_config:
+  _target_: movement_primitive_diffusion.workspaces.grasp_lift_touch.grasp_lift_touch_vector_workspace.GraspLiftTouchEnvVectorWorkspace
+  _recursive_: false
+  t_act: ${t_act}
+  num_parallel_envs: 2
+  shared_memory: false
+  async_vector_env: true
+  show_images: false
+  tissue_force_threshold: null
+  num_upload_successful_videos: 0
+  num_upload_failed_videos: 0
+  seed: 42
+  env_config:
+    _target_: movement_primitive_diffusion.workspaces.grasp_lift_touch.compat_layer.GraspLiftTouchEnvCompatLayer
+    _recursive_: false
+    rgb_image_size: ${dataset_config.image_sizes}
+    rgb_image_crop_size: ${dataset_config.crop_sizes}
+    t_obs: ${t_obs}
+    time_step: 0.01
+    frame_skip: 10
+    render_mode: HEADLESS
+    image_shape:
+    - 200
+    - 200
+    observation_type: STATE
+    action_type: POSITION
+    settle_steps: 50
+    time_limit: 500
+    randomize_gallbladder_tracking_points: false
+    randomize_point_of_interest: false
+    cauter_has_to_activate_in_target: false
+    scaler_config:
+      normalize_keys: ${dataset_config.normalize_keys}
+      normalize_symmetrically: ${dataset_config.normalize_symmetrically}
+      standardize_keys: ${dataset_config.standardize_keys}
+      scaler_values: null
+    extra_scaler_values:
+      gallbladder_state:
+        max:
+        - 19.005871131394656
+        - 29.98472086536316
+        - 16.159621712050342
+        min:
+        - -136.13549387025444
+        - -32.65641012046402
+        - -175.5718870604943
+    reward_amount_dict:
+      ANY:
+        collision_cauter_gripper: -0.1
+        collision_cauter_gallbladder: -0.1
+        collision_cauter_liver: -0.1
+        collision_gripper_liver: -0.01
+        distance_cauter_target: -0.5
+        delta_distance_cauter_target: -1.0
+        gallbladder_is_grasped: 20.0
+        new_grasp_on_gallbladder: 10.0
+        lost_grasp_on_gallbladder: -10.0
+        gripper_pulls_gallbladder_out: 0.005
+        dynamic_force_on_gallbladder: -0.003
+        successful_task: 200.0
+        phase_change: 10.0
+        overlap_gallbladder_liver: -0.1
+        delta_overlap_gallbladder_liver: -0.01
+      GRASP:
+        distance_gripper_graspable_region: -0.2
+        delta_distance_gripper_graspable_region: -10.0
+      TOUCH:
+        cauter_delta_activation_in_target: 1.0
+        delta_distance_cauter_target: -5.0
+performance_metric: success_rate
+performance_direction: max
+device: auto
+t_obs: 3
+t_pred: 12
+t_act: 12
+predict_past: false
+train_split: 0.9
+dataset_fully_on_gpu: true
+trajectory_dir: grasp_lift_touch
+data_loader_config:
+  shuffle: true
+  pin_memory: false
+  num_workers: 0
+  batch_size: 256
+epochs: 1
+early_stopping: false
+eval_in_env_after_epochs: 100
+num_trajectories_in_env: 2
+save_distance: null
+group_from_overrides: false
+name_from_overrides: true
+ignore_in_name:
+- group
+- grasp_lift_touch
+wandb:
+  entity: dummy
+  project: dummy
+  group: mpd-transformer
+  mode: offline
+agent_config:
+  sigma_distribution_config:
+    _target_: movement_primitive_diffusion.distributions.RandLogLogistic
+    _recursive_: false
+    loc: 0.5
+    scale: 0.5
+    min_value: ${agent_config.sigma_min}
+    max_value: ${agent_config.sigma_max}
+  model_config:
+    inner_model_config:
+      prodmp_handler_config:
+        _target_: movement_primitive_diffusion.utils.mp_utils.ProDMPHandler
+        _recursive_: false
+        num_dof: ${agent_config.model_config.inner_model_config.action_size}
+        dt: ${dataset_config.dt}
+        precompute_dt: 0.01
+        traj_steps: ${t_pred}
+        weights_scale: 1.0
+        goal_scale: 1.0
+        num_basis: 3
+        tau_factor: 1.0
+        basis_bandwidth_factor: 9.0
+        alpha: 10.0
+        alpha_phase: 1.0
+        num_basis_outside: 0
+        mp_type: prodmp
+        learn_tau: false
+        learn_delay: false
+        relative_goal: true
+        auto_scale_basis: false
+        disable_goal: false
+        device: ${device}
+        traj_type: POSITION
+      _target_: movement_primitive_diffusion.models.prodmp_causal_transformer_inner_model.ProDMPCausalTransformerInnerModel
+      _recursive_: false
+      state_size: null
+      action_size: null
+      t_pred: ${t_pred}
+      t_obs: ${t_obs}
+      n_layers: 6
+      n_heads: 4
+      embedding_size: 256
+      n_cond_layers: 0
+      dropout_probability_embedding: 0.0
+      dropout_probability_attention: 0.3
+      sigma_embedding_config:
+        _target_: movement_primitive_diffusion.networks.sigma_embeddings.SinusoidalEmbedding
+        _recursive_: false
+        embedding_size: ${..embedding_size}
+        hidden_size_factor: 4
+    scaling_config:
+      _target_: movement_primitive_diffusion.models.scaling.TrajectoryKarrasScaling
+      _recursive_: false
+      sigma_data: 0.5
+    _target_: movement_primitive_diffusion.models.diffusion_model.DiffusionModel
+    _recursive_: false
+  sampler_config:
+    _target_: movement_primitive_diffusion.samplers.euler.EulerSampler
+    _recursive_: false
+  noise_scheduler_config:
+    _target_: movement_primitive_diffusion.noise_schedulers.ExponentialNoiseScheduler
+    _recursive_: false
+    sigma_min: ${agent_config.sigma_min}
+    sigma_max: ${agent_config.sigma_max}
+  _target_: movement_primitive_diffusion.agents.diffusion_agent.ProDMPDiffusionAgent
+  _recursive_: false
+  device: null
+  t_obs: ${t_obs}
+  predict_past: ${predict_past}
+  diffusion_steps: 3
+  sigma_min: 0.05
+  sigma_max: 10.0
+  use_ema: true
+  ema_config:
+    decay: 0.999
+    min_decay: 0.0
+    update_after_step: 0
+    use_ema_warmup: true
+    inv_gamma: 1.0
+    power: 0.75
+  optimizer_config:
+    _target_: torch.optim.AdamW
+    lr: 0.0001
+    betas:
+    - 0.95
+    - 0.999
+    eps: 1.0e-08
+    weight_decay: 1.0e-06
+  lr_scheduler_config:
+    _target_: movement_primitive_diffusion.utils.lr_scheduler.get_scheduler
+    name: cosine
+    num_warmup_steps: 500
+    num_training_steps: null
+    last_epoch: -1
+  special_optimizer_function: true
+  special_optimizer_config:
+    model_weight_decay: 0.001
+    encoder_weight_decay: 1.0e-06
+    learning_rate: 0.0001
+    betas:
+    - 0.95
+    - 0.999
+    eps: 1.0e-08
+  process_batch_config:
+    _target_: movement_primitive_diffusion.datasets.process_batch.ProcessBatchProDMP
+    _recursive_: false
+    t_obs: ${t_obs}
+    t_pred: ${t_pred}
+    relative_action_values: false
+    predict_past: ${predict_past}
+    action_keys:
+    - key: gripper_tpsda_state_action
+      feature_size: null
+    - key: cauter_tpsd_state_action
+      feature_size: null
+    observation_keys: null
+    initial_values_come_from_action_data: true
+    initial_position_keys:
+    - gripper_tpsda_state_action
+    - cauter_tpsd_state_action
+    initial_velocity_keys:
+    - gripper_tpsda_velocity_action
+    - cauter_tpsd_velocity_action
+  encoder_config:
+    _target_: movement_primitive_diffusion.encoder.Encoder
+    _recursive_: false
+    t_obs: ${t_obs}
+    network_configs:
+    - observation_key: phase
+      feature_size: null
+      network_config:
+        _target_: movement_primitive_diffusion.networks.layers.PassThrough
+    - observation_key: gallbladder_state_normalized
+      feature_size: null
+      network_config:
+        _target_: movement_primitive_diffusion.networks.layers.PassThrough
+    - observation_key: gripper_tpsda_state
+      feature_size: null
+      network_config:
+        _target_: movement_primitive_diffusion.networks.layers.PassThrough
+    - observation_key: gripper_tpsda_velocity
+      feature_size: null
+      network_config:
+        _target_: movement_primitive_diffusion.networks.layers.PassThrough
+    - observation_key: cauter_tpsd_state
+      feature_size: null
+      network_config:
+        _target_: movement_primitive_diffusion.networks.layers.PassThrough
+    - observation_key: cauter_tpsd_velocity
+      feature_size: null
+      network_config:
+        _target_: movement_primitive_diffusion.networks.layers.PassThrough
+    aggregator_config:
+      _target_: movement_primitive_diffusion.aggregators.concatenate.ConcatenateAggregator

@@ -1,0 +1,2 @@
+material,value,poisson,mass,force_field,diverged,peak_p99_strain,p99_strain_after_pull,final_p99_strain,force_after_pull,final_force,marker_0,marker_1,marker_2,marker_3
+spring,90.0,,0.05,MeshSpringForceField,False,0.5157201638534087,0.5072930935840128,0.5072930935840128,1920.9180289372616,1920.9180289372616,-15.038383359958083,4.392561583047975,9.911137213757884,6.355802142448743
