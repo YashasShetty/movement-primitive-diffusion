@@ -1,0 +1,13 @@
+{
+  "config": "outputs/2026-10-31_train_B_train_prodmp_transformer_mixed_E_input/.hydra/config.yaml",
+  "weights": "wandb/offline-run-20261031_071013-tdrvm7wh/files/model_last_epoch.pth",
+  "rollout_dirs": [
+    "data/grasp_lift_touch_rollouts/estimator_confounders_B_last/default/E375",
+    "data/grasp_lift_touch_rollouts/estimator_confounders_B_last/default/E1500",
+    "data/grasp_lift_touch_rollouts/estimator_confounders_B_last/default/E6000"
+  ],
+  "episodes_per_dir": 10,
+  "num_e_inputs": 9,
+  "noise_seeds": 3,
+  "out_dir": "outputs/2026-12-21_glt_e_input_swap"
+}

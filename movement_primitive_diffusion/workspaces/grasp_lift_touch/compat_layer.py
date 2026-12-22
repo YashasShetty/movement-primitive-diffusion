@@ -33,6 +33,7 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
         observed_young_modulus_reveal_phase: Optional[int] = None,
         young_modulus_estimator_path: Optional[str] = None,
         young_modulus_estimator_noise: float = 0.0,
+        gripper_motion_scale: float = 1.0,
         *args,
         **kwargs,
     ):
@@ -82,6 +83,13 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
             self.young_modulus_estimator = StiffnessEstimator(young_modulus_estimator_path, young_modulus_estimator_noise, seed=seed)
             if not set(self.young_modulus_estimator.feature_keys) <= {"gallbladder_state", "phase"}:
                 raise ValueError(f"The env only provides gallbladder_state and phase to the estimator, not {self.young_modulus_estimator.feature_keys}.")
+
+        # Scales each commanded gripper move (tilt, pan, spin, depth; not the jaw angle) relative to the gripper's current
+        # state: 1.2 moves 20% further per step than the policy asked for. Changes how hard the gripper pulls on the
+        # tissue without changing the tissue (estimator robustness tests). POSITION actions only.
+        if gripper_motion_scale != 1.0 and kwargs["action_type"] != ActionType.POSITION:
+            raise ValueError("gripper_motion_scale needs action_type POSITION.")
+        self.gripper_motion_scale = gripper_motion_scale
 
         self.previous_pos = None
         self.time_step_counter = 0
@@ -255,6 +263,10 @@ class GraspLiftTouchEnvCompatLayer(GraspLiftTouchEnv):
             action[5:] = denormalize(action[5:], self.scaler_values[key], symmetric=self.normalize_symmetrically)
         elif (key := f"cauter_tpsd{key_suffix}") in self.standardize_keys:
             action[5:] = destandardize(action[5:], self.scaler_values[key])
+
+        if self.gripper_motion_scale != 1.0:
+            gripper_state = self.gripper.articulated_state[:4]
+            action[:4] = gripper_state + self.gripper_motion_scale * (action[:4] - gripper_state)
 
         # Clip actions to valid range
         # Cut off the last value from the action_space_limits, as we do not use the cauter activation

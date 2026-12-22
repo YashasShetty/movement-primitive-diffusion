@@ -1,0 +1,419 @@
+---------------------------------------
+Checking SOFA_ROOT and SOFAPYTHON3_ROOT
+Using environment variable SOFA_ROOT: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA
+---------------------------------------
+/home/yashas/miniconda3/envs/mpd/lib/python3.10/site-packages/gymnasium/spaces/box.py:231: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/yashas/miniconda3/envs/mpd/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Topology.Container.Constant.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.SolidMechanics.Spring.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.StateContainer.so
+[INFO]    [SofaPython3] Initializing with python version 3.10.21 (main, Aug 27 2026, 14:42:07) [GCC 14.3.0]
+<string>:2: DeprecationWarning: scipy.misc is deprecated and will be removed in 2.0.0
+[INFO]    [SofaPython3] Added '/home/yashas/Desktop/RL_RAS/sofa_env/SOFA/plugins/SofaPython3/lib/python3/site-packages' to sys.path
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/plugins/SofaPython3/lib/libSofaPython3.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Collision.Response.Contact.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Constraint.Lagrangian.Correction.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Constraint.Lagrangian.Solver.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Constraint.Lagrangian.Model.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.GL.Component.Rendering3D.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.GL.Component.Shader.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Mass.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.ODESolver.Backward.so
+[DEPRECATED] [SofaEngine] SofaGeneralEngine is deprecated. It will be removed at v23.06. Use Sofa.Component.Engine.Analyze, Sofa.Component.Engine.Generate, Sofa.Component.Engine.Select and Sofa.Component.Engine.Transform instead.
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Engine.Analyze.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Engine.Generate.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Engine.Select.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Engine.Transform.so
+[DEPRECATED] [SofaGeneralEngine] Moreover, use Sofa.GL.Component.Engine if you need TextureInterpolation.
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.GL.Component.Engine.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/collections/SofaGeneralEngine/lib/libSofaGeneralEngine.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.SolidMechanics.FEM.Elastic.so
+[DEPRECATED] [SofaGeneralRigid] SofaGeneralRigid is being deprecated. It will be removed at v23.06. You may use Sofa.Component.Mapping instead.
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Mapping.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/collections/SofaGeneralRigid/lib/libSofaGeneralRigid.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Topology.Container.Grid.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.LinearSolver.Direct.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Collision.Geometry.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.MechanicalLoad.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.AnimationLoop.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/plugins/ArticulatedSystemPlugin/lib/libArticulatedSystemPlugin.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Collision.Detection.Algorithm.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.IO.Mesh.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Visual.so
+[DEPRECATED] [SofaDeformable] SofaDeformable is deprecated. It will be removed at v23.06. Use Sofa.Component.SolidMechanics.Spring instead.
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/collections/SofaDeformable/lib/libSofaDeformable.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Constraint.Projective.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Mapping.NonLinear.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Topology.Container.Dynamic.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.ODESolver.Forward.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.LinearSolver.Iterative.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.SceneUtility.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Collision.Detection.Intersection.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Mapping.Linear.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Setting.so
+[INFO]    [PluginManager] Loaded plugin: /home/yashas/Desktop/RL_RAS/sofa_env/SOFA/lib/libSofa.Component.Topology.Mapping.so
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'default', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 135, 'peak_p99_strain': 1.7350555521517388, 'max_node_speed': 41.213867547720724, 'settle_sag': 0.014363125884053914, 'mean_tracking_motion': 41.70699183315701, 'seconds': 35.0}
+/home/yashas/miniconda3/envs/mpd/lib/python3.10/site-packages/gymnasium/spaces/box.py:231: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/yashas/miniconda3/envs/mpd/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'attach_stiff_x0.25', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 133, 'peak_p99_strain': 1.2809275954006378, 'max_node_speed': 39.18293057384832, 'settle_sag': 0.01730009089959829, 'mean_tracking_motion': 45.143370912868434, 'seconds': 34.0}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'attach_stiff_x0.5', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 134, 'peak_p99_strain': 1.5006038702171365, 'max_node_speed': 40.99599582330261, 'settle_sag': 0.01567931969799152, 'mean_tracking_motion': 43.446579017660845, 'seconds': 34.2}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'attach_stiff_x2', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 136, 'peak_p99_strain': 1.7752230139959657, 'max_node_speed': 42.024278595879004, 'settle_sag': 0.013523588594412097, 'mean_tracking_motion': 41.34362972342143, 'seconds': 34.7}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'attach_stiff_x4', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 137, 'peak_p99_strain': 1.8632807202742185, 'max_node_speed': 42.362800587811876, 'settle_sag': 0.012769481559605328, 'mean_tracking_motion': 40.7773668689224, 'seconds': 35.2}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'attach_area_small', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 130, 'peak_p99_strain': 1.2835838349753905, 'max_node_speed': 40.09893199625259, 'settle_sag': 0.018126249622970013, 'mean_tracking_motion': 46.1321478308346, 'seconds': 33.8}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'attach_area_large', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 138, 'peak_p99_strain': 2.189786604786642, 'max_node_speed': 41.79757205844289, 'settle_sag': 0.01157960663189563, 'mean_tracking_motion': 38.85092819245821, 'seconds': 34.1}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'mass_x0.5', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 135, 'peak_p99_strain': 1.7349797558651185, 'max_node_speed': 41.421880856733516, 'settle_sag': 0.007307698488904853, 'mean_tracking_motion': 41.70403732825737, 'seconds': 34.0}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'mass_x2', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 135, 'peak_p99_strain': 1.7349049445957638, 'max_node_speed': 41.373739714422086, 'settle_sag': 0.02828337172820315, 'mean_tracking_motion': 41.713834678055775, 'seconds': 34.1}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'damping_x0.5', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 135, 'peak_p99_strain': 1.73742134981846, 'max_node_speed': 41.705879081665906, 'settle_sag': 0.017836200081270938, 'mean_tracking_motion': 41.73040734284096, 'seconds': 34.4}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'damping_x2', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 135, 'peak_p99_strain': 1.6803779411292816, 'max_node_speed': 41.5211636342256, 'settle_sag': 0.010298038122185885, 'mean_tracking_motion': 42.169725965270295, 'seconds': 34.5}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'gripper_motion_x0.8', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 135, 'peak_p99_strain': 1.73365427490294, 'max_node_speed': 40.878663352341384, 'settle_sag': 0.014363125884053914, 'mean_tracking_motion': 41.637168480508095, 'seconds': 34.0}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'gripper_motion_x1.2', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 135, 'peak_p99_strain': 1.7357558403955151, 'max_node_speed': 41.50181022300137, 'settle_sag': 0.014363125884053914, 'mean_tracking_motion': 41.75218420940555, 'seconds': 34.0}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'scale_x0.9', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 137, 'peak_p99_strain': 2.4315682630790456, 'max_node_speed': 38.06221198640633, 'settle_sag': 0.015192343260072525, 'mean_tracking_motion': 37.46653274726336, 'seconds': 34.4}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'scale_x1.1', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 88, 'first_touch_step': 138, 'peak_p99_strain': 1.201692737631051, 'max_node_speed': 42.23784214125149, 'settle_sag': 0.013616102290657978, 'mean_tracking_motion': 40.37053239754641, 'seconds': 33.8}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'poisson_0.3', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 134, 'peak_p99_strain': 1.6804490145911737, 'max_node_speed': 41.02330281196692, 'settle_sag': 0.014001938628055604, 'mean_tracking_motion': 41.754764213084826, 'seconds': 34.3}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'poisson_0.45', 'young_modulus': 1497.8, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 132, 'peak_p99_strain': 1.5735822238511918, 'max_node_speed': 51.874374797700376, 'settle_sag': 0.009766959432963603, 'mean_tracking_motion': 42.96512235193303, 'seconds': 34.6}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'default_E375', 'young_modulus': 375.0, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 138, 'peak_p99_strain': 1.9827669961504288, 'max_node_speed': 48.18316268097235, 'settle_sag': 0.023492979360429437, 'mean_tracking_motion': 40.29905411479293, 'seconds': 34.3}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'default_E750', 'young_modulus': 750.0, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 136, 'peak_p99_strain': 1.8852240902885467, 'max_node_speed': 40.34849598984048, 'settle_sag': 0.019285460407609454, 'mean_tracking_motion': 40.945558644669084, 'seconds': 34.3}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'default_E3000', 'young_modulus': 3000.0, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 134, 'peak_p99_strain': 1.4970455319594416, 'max_node_speed': 41.39636542850318, 'settle_sag': 0.010010745388103634, 'mean_tracking_motion': 43.44358220879767, 'seconds': 33.9}
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [MechanicalObject(unnamed)] Could not read value for data field showColor: 255 0 255 
+[WARNING] [InteractiveCamera(camera)] Too many missing parameters ; taking default ...
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find edge 0 [87, 91] in triangle 176 [5 87 91] in the provided edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges). It shows an inconsistency between the edge list (@/scene/liver/TetrahedronSetTopologyContainer.edges) and the triangle list (@/scene/liver/TetrahedronSetTopologyContainer.triangles). Either fix the topology (probably in a mesh file), or provide only the triangle list to '/scene/liver/TetrahedronSetTopologyContainer' and not the edges. In the latter case, the edge list will be computed from triangles.
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TrianglesAroundEdge buffer can't be created as EdgesInTriangle buffer creation failed.
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [15, 43, 49] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+[WARNING] [MeshVTKLoader(loader)] Data field name 'medit:ref' already used as a Data in this class or in a parent class
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[ERROR]   [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] Cannot find triangle 0 [345, 158, 15] in tetrahedron 0
+[WARNING] [TetrahedronSetTopologyContainer(TetrahedronSetTopologyContainer)] TetrahedraAroundTriangle buffer can't be created as trianglesInTetrahedron buffer creation failed.
+{'setting': 'default_E6000', 'young_modulus': 6000.0, 'steps': 271, 'finite': True, 'max_phase': 3, 'first_lift_step': 80, 'first_touch_step': 132, 'peak_p99_strain': 1.3055647362958522, 'max_node_speed': 40.343560626050895, 'settle_sag': 0.006440018785874434, 'mean_tracking_motion': 45.45827394068785, 'seconds': 33.8}
+            setting  young_modulus  steps  finite  max_phase  first_lift_step  first_touch_step  peak_p99_strain  max_node_speed  settle_sag  mean_tracking_motion  seconds  diff_vs_default_at_reset  diff_vs_default_mean
+            default         1497.8    271    True          3               80               135            1.735          41.214       0.014                41.707     35.0                     0.000                 0.000
+ attach_stiff_x0.25         1497.8    271    True          3               80               133            1.281          39.183       0.017                45.143     34.0                     0.003                 4.221
+  attach_stiff_x0.5         1497.8    271    True          3               80               134            1.501          40.996       0.016                43.447     34.2                     0.001                 2.385
+    attach_stiff_x2         1497.8    271    True          3               80               136            1.775          42.024       0.014                41.344     34.7                     0.001                 1.008
+    attach_stiff_x4         1497.8    271    True          3               80               137            1.863          42.363       0.013                40.777     35.2                     0.002                 1.556
+  attach_area_small         1497.8    271    True          3               80               130            1.284          40.099       0.018                46.132     33.8                     0.004                 6.229
+  attach_area_large         1497.8    271    True          3               80               138            2.190          41.798       0.012                38.851     34.1                     0.003                 3.127
+          mass_x0.5         1497.8    271    True          3               80               135            1.735          41.422       0.007                41.704     34.0                     0.007                 0.014
+            mass_x2         1497.8    271    True          3               80               135            1.735          41.374       0.028                41.714     34.1                     0.014                 0.028
+       damping_x0.5         1497.8    271    True          3               80               135            1.737          41.706       0.018                41.730     34.4                     0.003                 0.065
+         damping_x2         1497.8    271    True          3               80               135            1.680          41.521       0.010                42.170     34.5                     0.004                 0.729
+gripper_motion_x0.8         1497.8    271    True          3               80               135            1.734          40.879       0.014                41.637     34.0                     0.000                 0.090
+gripper_motion_x1.2         1497.8    271    True          3               80               135            1.736          41.502       0.014                41.752     34.0                     0.000                 0.063
+         scale_x0.9         1497.8    271    True          3               80               137            2.432          38.062       0.015                37.467     34.4                     3.055                 6.202
+         scale_x1.1         1497.8    271    True          3               88               138            1.202          42.238       0.014                40.371     33.8                     3.055                 4.666
+        poisson_0.3         1497.8    271    True          3               80               134            1.680          41.023       0.014                41.755     34.3                     0.000                 1.173
+       poisson_0.45         1497.8    271    True          3               80               132            1.574          51.874       0.010                42.965     34.6                     0.005                 2.728
+       default_E375          375.0    271    True          3               80               138            1.983          48.183       0.023                40.299     34.3                     0.009                 1.676
+       default_E750          750.0    271    True          3               80               136            1.885          40.348       0.019                40.946     34.3                     0.005                 0.929
+      default_E3000         3000.0    271    True          3               80               134            1.497          41.396       0.010                43.444     33.9                     0.004                 2.376
+      default_E6000         6000.0    271    True          3               80               132            1.306          40.344       0.006                45.458     33.8                     0.008                 4.723
+EXIT 0 Wed Dec 16 12:43:51 AM EST 2026

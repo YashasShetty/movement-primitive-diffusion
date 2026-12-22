@@ -1,0 +1,121 @@
+--- a/sofa_env/scenes/grasp_lift_touch/sofa_objects/gallbladder.py
++++ b/sofa_env/scenes/grasp_lift_touch/sofa_objects/gallbladder.py
+@@ -1,7 +1,7 @@
+ import numpy as np
+ 
+ from pathlib import Path
+-from typing import Tuple, Union
++from typing import List, Optional, Tuple, Union
+ from functools import partial
+ 
+ import Sofa
+@@ -51,8 +51,12 @@
+         constraint_correction_type: ConstraintCorrectionType = ConstraintCorrectionType.PRECOMPUTED,
+         animation_loop: AnimationLoopType = AnimationLoopType.DEFAULT,
+         young_modulus: float = 1500.0,
++        poisson_ratio: float = 0.0,
++        attachment_stiffness: float = 1e04,
++        attachment_indices: Optional[List[int]] = None,
++        damping_coefficient: float = 1.0,
+     ) -> None:
+-        material = Material(poisson_ratio=0.0, young_modulus=young_modulus)
++        material = Material(poisson_ratio=poisson_ratio, young_modulus=young_modulus)
+ 
+         collision_model_func = partial(
+             add_collision_model,
+@@ -108,24 +112,28 @@
+             82,
+             196,
+         ]
++        # Collision mesh nodes held by springs to their rest position (the attachment to the liver bed). The default
++        # is the 24 nodes above; attachment_indices replaces them, e.g. to test a smaller or larger attachment patch.
++        if attachment_indices is not None:
++            self.collision_spring_force_field_indices = [int(index) for index in attachment_indices]
+ 
+         self.restSpringsForceField = add_rest_shape_spring_force_field_to_indices(
+             attached_to=self.collision_model_node,
+             indices=self.collision_spring_force_field_indices,
+-            stiffness=1e04,
+-            angular_stiffness=1e04,
++            stiffness=attachment_stiffness,
++            angular_stiffness=attachment_stiffness,
+         )
+ 
+         self.node.addObject(
+             "UniformVelocityDampingForceField",
+             template="Vec3d",
+             name="Damping",
+-            dampingCoefficient=1,
++            dampingCoefficient=damping_coefficient,
+         )
+ 
+         mesh_roi_node = self.node.addChild("MeshROI")
+ 
+-        add_loader(attached_to=mesh_roi_node, file_path=liver_mesh_path, name="ROIloader", scale=scale)
++        add_loader(attached_to=mesh_roi_node, file_path=liver_mesh_path, name="ROIloader")
+ 
+         self.mesh_roi = mesh_roi_node.addObject(
+             "MeshROI",
+--- a/sofa_env/scenes/grasp_lift_touch/scene_description.py
++++ b/sofa_env/scenes/grasp_lift_touch/scene_description.py
+@@ -44,6 +44,20 @@
+ 
+ GRAVITY = 9.810
+ 
++# Centroid of the gallbladder's volume mesh at rest (sim units). gallbladder_scale scales the gallbladder about this
++# point, so it stays in place on the liver instead of moving towards or away from the mesh origin.
++GALLBLADDER_REST_CENTROID = np.array([-40.293, 1.577, -18.194])
++
++# Attachment patches for gallbladder_attachment (indices of the gallbladder's collision mesh nodes). "default" is the
++# 24 nodes hard-coded in Gallbladder. "small": the 12 of them closest to the patch centre. "large": the 24 plus the 24
++# other collision nodes closest to the patch (all within 7 sim units of it).
++GALLBLADDER_ATTACHMENT_PATCHES = {
++    "default": None,
++    "small": [0, 1, 2, 27, 28, 59, 60, 61, 82, 163, 164, 179],
++    "large": [39, 24, 22, 25, 29, 40, 0, 163, 27, 60, 164, 61, 59, 179, 28, 20, 26, 2, 1, 74, 99, 109, 82, 196]
++    + [16, 19, 21, 23, 72, 73, 81, 90, 100, 127, 128, 159, 161, 166, 167, 168, 169, 174, 175, 176, 178, 184, 195, 218],
++}
++
+ 
+ def createScene(
+     root_node: Sofa.Core.Node,
+@@ -52,6 +66,12 @@
+     animation_loop: AnimationLoopType = AnimationLoopType.DEFAULT,
+     randomize_poi_position: bool = True,
+     gallbladder_young_modulus: float = 1500.0,
++    gallbladder_poisson_ratio: float = 0.0,
++    gallbladder_attachment_stiffness: float = 1e04,
++    gallbladder_attachment: str = "default",
++    gallbladder_total_mass: float = 5.0,
++    gallbladder_damping: float = 1.0,
++    gallbladder_scale: float = 1.0,
+ ) -> Dict:
+ 
+     """
+@@ -64,6 +84,12 @@
+         animation_loop (AnimationLoopType): Animation loop of the simulation.
+         randomize_poi_position (bool): Randomize the position of the point of interest.
+         gallbladder_young_modulus (float): Young's modulus of the gallbladder's FEM material. Higher values make the tissue stiffer.
++        gallbladder_poisson_ratio (float): Poisson ratio of the gallbladder's FEM material.
++        gallbladder_attachment_stiffness (float): Stiffness (linear and angular) of the springs that attach the gallbladder to the liver bed.
++        gallbladder_attachment (str): Which collision nodes are attached, a key of GALLBLADDER_ATTACHMENT_PATCHES.
++        gallbladder_total_mass (float): Total mass of the gallbladder.
++        gallbladder_damping (float): Coefficient of the gallbladder's uniform velocity damping.
++        gallbladder_scale (float): Uniform scale of the gallbladder about its rest centroid (the liver is not scaled).
+ 
+     Returns:
+         scene_creation_result = {
+@@ -155,6 +181,13 @@
+         visual_mesh_path=HERE / "meshes/gallbladder_visual.stl",
+         animation_loop=animation_loop,
+         young_modulus=gallbladder_young_modulus,
++        poisson_ratio=gallbladder_poisson_ratio,
++        attachment_stiffness=gallbladder_attachment_stiffness,
++        attachment_indices=GALLBLADDER_ATTACHMENT_PATCHES[gallbladder_attachment],
++        total_mass=gallbladder_total_mass,
++        damping_coefficient=gallbladder_damping,
++        scale=gallbladder_scale,
++        translation=tuple(float(value) for value in (1.0 - gallbladder_scale) * GALLBLADDER_REST_CENTROID),
+     )
+ 
+     poi = PointOfInterest(
