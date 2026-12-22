@@ -22,9 +22,7 @@ class StiffnessEstimator:
         self.y_mean, self.y_std = float(data["y_mean"]), float(data["y_std"])
         self.window = int(data["window"])
         self.feature_keys = [str(key) for key in data["feature_keys"]]
-        # Gaussian noise added to every tracked coordinate once per step, as a stand-in for tracking noise. Estimators
-        # saved before noise_keys existed (grasp_lift_touch) track gallbladder_state.
-        self.noise_keys = [str(key) for key in data["noise_keys"]] if "noise_keys" in data else ["gallbladder_state"]
+        # Gaussian noise added to every gallbladder_state coordinate once per step, as a stand-in for tracking noise
         self.tracking_noise = tracking_noise
         self.rng = np.random.default_rng(seed)
         self.history = deque(maxlen=self.window)
@@ -37,7 +35,7 @@ class StiffnessEstimator:
         values = []
         for key in self.feature_keys:
             value = np.asarray(observation[key], dtype=np.float32).ravel()
-            if key in self.noise_keys and self.tracking_noise > 0:
+            if key == "gallbladder_state" and self.tracking_noise > 0:
                 value = value + self.rng.normal(0.0, self.tracking_noise, size=value.shape).astype(np.float32)
             values.append(value)
         self.history.append(np.concatenate(values))

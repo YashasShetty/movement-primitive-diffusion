@@ -13,10 +13,6 @@ from movement_primitive_diffusion.utils.helper import deque_to_array
 from sofa_env.scenes.bimanual_tissue_manipulation.bimanual_tissue_manipulation_env import ActionType, BimanualTissueManipulationEnv, ObservationType, RenderMode
 
 
-# 10 points over the sheet, away from the fixed bottom edge and the grasped corners: rows at y = 20, 5, -10
-DEFAULT_TRACKING_POINTS = [(-25, 20), (0, 20), (25, 20), (-30, 5), (-10, 5), (10, 5), (30, 5), (-25, -10), (0, -10), (25, -10)]
-
-
 class BimanualTissueManipulationEnvCompatLayer(BimanualTissueManipulationEnv):
     def __init__(
         self,
@@ -29,9 +25,6 @@ class BimanualTissueManipulationEnvCompatLayer(BimanualTissueManipulationEnv):
         with_rgb_images: bool = False,
         calculate_accelerations: bool = True,
         tissue_stiffness_per_env: Optional[List[float]] = None,
-        tissue_stiffness_key: str = "tissue_stiffness",
-        record_trajectory: bool = False,
-        tracking_points: Optional[List[Tuple[float, float]]] = None,
         *args,
         **kwargs,
     ):
@@ -46,25 +39,12 @@ class BimanualTissueManipulationEnvCompatLayer(BimanualTissueManipulationEnv):
         if kwargs.get("create_scene_kwargs") is not None:
             kwargs["create_scene_kwargs"] = OmegaConf.to_container(kwargs["create_scene_kwargs"], resolve=True)
 
-        # One tissue stiffness per env of the vector workspace, picked by the env's index (passed as seed).
-        # tissue_stiffness_key: tissue_stiffness for the spring sheet, tissue_young_modulus for the FEM membrane.
-        self.tissue_stiffness_key = tissue_stiffness_key
+        # One tissue stiffness per env of the vector workspace, picked by the env's index (passed as seed)
         if tissue_stiffness_per_env is not None:
             kwargs["create_scene_kwargs"] = kwargs.get("create_scene_kwargs") or {}
-            kwargs["create_scene_kwargs"][tissue_stiffness_key] = float(tissue_stiffness_per_env[seed])
+            kwargs["create_scene_kwargs"]["tissue_stiffness"] = float(tissue_stiffness_per_env[seed])
 
         super().__init__(*args, **kwargs)
-
-        # Tracked tissue points (stiffness estimator, version C): the mesh nodes closest to these (x, y) positions on
-        # the undeformed sheet (80 x 60, centred; bottom edge fixed at y = -30, grippers at the top corners). Chosen
-        # on the rest grid, so they are the same nodes at every stiffness. tissue_state is their x, y per step.
-        self.tracking_points = np.array(tracking_points if tracking_points is not None else DEFAULT_TRACKING_POINTS, dtype=np.float64)
-        self.tissue_tracking_indices: Optional[np.ndarray] = None
-
-        # If True, the unnormalized states of every episode are kept in self.recorded_trajectory (see record_step)
-        self.record_trajectory = record_trajectory
-        self.recorded_trajectory = defaultdict(list)
-        self.recording_active = False
 
         self.previous_pos = None
         self.time_step_counter = 0
@@ -138,20 +118,6 @@ class BimanualTissueManipulationEnvCompatLayer(BimanualTissueManipulationEnv):
 
         return acc
 
-    @property
-    def young_modulus(self) -> float:
-        """The tissue stiffness this env was created with (NaN if create_scene_kwargs does not set it)."""
-        return float((self.create_scene_kwargs or {}).get(self.tissue_stiffness_key, np.nan))
-
-    @property
-    def tissue_state(self) -> np.ndarray:
-        """x, y of the tracked tissue nodes, shape (num_points, 2)."""
-        if self.tissue_tracking_indices is None:
-            # The rest grid, not the settled sheet: the sag under gravity depends on the stiffness
-            rest = self.tissue.grid_topology.position.array()[:, :2]
-            self.tissue_tracking_indices = np.array([np.argmin(np.linalg.norm(rest - point, axis=1)) for point in self.tracking_points])
-        return self.tissue.mechanical_object.position.array()[self.tissue_tracking_indices, :2].copy()
-
     def update_observation_buffer(self) -> None:
         self.observation_buffer["left_pd_state"].append(self.current_pos[:2])
         self.observation_buffer["left_pd_velocity"].append(self.current_vel[:2])
@@ -170,8 +136,6 @@ class BimanualTissueManipulationEnvCompatLayer(BimanualTissueManipulationEnv):
         self.observation_buffer["target_positions"].append(self.target_positions[:, :2].astype(np.float32).ravel())
         self.observation_buffer["target_positions_in_image"].append(self.get_target_positions_in_image().astype(np.float32).ravel())
         self.observation_buffer["time"].append(np.array([self.time_step_counter * self.dt], dtype=np.float32))
-        self.observation_buffer["tissue_state"].append(self.tissue_state.astype(np.float32).ravel())
-        self.observation_buffer["log_young_modulus"].append(np.array([np.log(self.young_modulus)], dtype=np.float32))
 
         if self.with_rgb_images:
             original_image = self._update_rgb_buffer()
@@ -186,7 +150,7 @@ class BimanualTissueManipulationEnvCompatLayer(BimanualTissueManipulationEnv):
         observation_dict = deque_to_array(self.observation_buffer)
 
         # Scale the not yet scaled values
-        for key in ["left_pose", "right_pose", "marker_positions", "target_positions", "time", "tissue_state", "log_young_modulus"]:
+        for key in ["left_pose", "right_pose", "marker_positions", "target_positions", "time"]:
             if key in self.normalize_keys:
                 observation_dict[key] = normalize(observation_dict[key], self.scaler_values[key], self.normalize_symmetrically)
             elif key in self.standardize_keys:
@@ -240,49 +204,7 @@ class BimanualTissueManipulationEnvCompatLayer(BimanualTissueManipulationEnv):
             if self.time_step_counter >= self.time_limit:
                 truncated = True
 
-        # The vector workspace keeps stepping envs whose episode is over, so recording stops at the first done
-        if self.record_trajectory and self.recording_active:
-            self.record_step(info)
-            if terminated or truncated:
-                self.recording_active = False
-
         return observation, reward, terminated, truncated, info
-
-    def record_step(self, info: Optional[dict] = None) -> None:
-        """Append the current unnormalized state to self.recorded_trajectory, with the keys and conventions of the BTM demonstrations."""
-        state = np.concatenate([self.left_gripper.get_state()[[0, 3]], self.right_gripper.get_state()[[0, 3]]]).astype(np.float64)
-        self.recorded_trajectory["left_pd_state"].append(state[:2])
-        self.recorded_trajectory["right_pd_state"].append(state[2:])
-        self.recorded_trajectory["left_pose"].append(self.left_gripper.get_pose().astype(np.float64))
-        self.recorded_trajectory["right_pose"].append(self.right_gripper.get_pose().astype(np.float64))
-        self.recorded_trajectory["marker_positions"].append(self.tissue.get_marker_positions()[:, :2].astype(np.float64).ravel())
-        self.recorded_trajectory["marker_positions_in_image"].append(self.get_marker_positions_in_image().astype(np.float64).ravel())
-        self.recorded_trajectory["target_positions"].append(self.target_positions[:, :2].astype(np.float64).ravel())
-        self.recorded_trajectory["target_positions_in_image"].append(self.get_target_positions_in_image().astype(np.float64).ravel())
-        self.recorded_trajectory["time"].append(len(self.recorded_trajectory["time"]) * self.dt)
-
-        # Not part of the demonstrations. Zero at reset, where there is no info dict yet.
-        info = info or {}
-        self.recorded_trajectory["tissue_state"].append(self.tissue_state.ravel())
-        self.recorded_trajectory["young_modulus"].append([self.young_modulus])
-        self.recorded_trajectory["tissue_p99_strain"].append([info.get("tissue_p99_strain", 0.0)])
-        self.recorded_trajectory["tissue_max_strain"].append([info.get("tissue_max_strain", 0.0)])
-        self.recorded_trajectory["force_on_tissue"].append([info.get("force_on_tissue", 0.0)])
-
-    def get_recorded_trajectory(self) -> Dict[str, np.ndarray]:
-        """Arrays of the last recorded episode, with T + 1 states (reset and after every step).
-
-        As in the demonstrations: velocities are finite differences (zero at reset), and the *_action keys are the
-        next state (state_action[t] = state[t + 1], the last entry repeats the last state).
-        """
-        trajectory = {key: np.array(value) for key, value in self.recorded_trajectory.items()}
-        for side in ["left", "right"]:
-            state = trajectory[f"{side}_pd_state"]
-            velocity = np.vstack([np.zeros((1, state.shape[1])), np.diff(state, axis=0) / self.dt])
-            trajectory[f"{side}_pd_velocity"] = velocity
-            trajectory[f"{side}_pd_state_action"] = np.vstack([state[1:], state[-1:]])
-            trajectory[f"{side}_pd_velocity_action"] = np.vstack([velocity[1:], velocity[-1:]])
-        return trajectory
 
     def reset(self, *args, **kwargs):
         self.time_step_counter = 0
@@ -294,11 +216,6 @@ class BimanualTissueManipulationEnvCompatLayer(BimanualTissueManipulationEnv):
 
         if self.calculate_accelerations:
             self.previous_tissue_velocity = self.tissue.get_tissue_velocities().copy()
-
-        if self.record_trajectory:
-            self.recorded_trajectory = defaultdict(list)
-            self.recording_active = True
-            self.record_step()
 
         return reset_results
 

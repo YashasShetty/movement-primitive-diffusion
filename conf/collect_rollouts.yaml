@@ -20,12 +20,5 @@ episodes_per_env: 2
 # the evaluation seeds of stiffness_sweep.yaml (1, 2, 3), so collected episodes are not the ones used for evaluation.
 seed: 100
 
-# Key of create_scene_kwargs that holds the stiffness: gallbladder_young_modulus (grasp_lift_touch), tissue_young_modulus
-# (bimanual_tissue_manipulation, FEM membrane) or tissue_stiffness (bimanual_tissue_manipulation, spring sheet).
-scene_stiffness_key: gallbladder_young_modulus
-
-# bimanual_tissue_manipulation only: the demos whose target positions define the episodes (shuffled every round).
-target_trajectory_dir: null
-
 # Merged into the training config, e.g. to change the sampler. Empty by default to act exactly like during training.
 to_change: {}

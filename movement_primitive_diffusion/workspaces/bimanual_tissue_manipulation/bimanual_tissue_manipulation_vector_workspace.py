@@ -1,11 +1,10 @@
-import json
 import numpy as np
 import wandb
 import math
 import matplotlib.pyplot as plt
 import hydra
 
-from omegaconf import DictConfig, OmegaConf
+from omegaconf import DictConfig
 from typing import List, Optional, Dict
 from pathlib import Path
 
@@ -53,13 +52,6 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
 
         # Per-episode values of the last test_agent call, e.g. for scripts/stiffness_sweep.py
         self.episode_metrics: Dict[str, np.ndarray] = {}
-
-        # If set (and the envs were created with record_trajectory=True), every episode of test_agent is written to this
-        # directory as rollout_<n> in the format of the demonstrations, with recording_metadata added to its
-        # metadata.json, and recorded_episodes gets one row per written episode (scripts/collect_rollouts.py).
-        self.trajectory_recording_dir: Optional[Path] = None
-        self.recording_metadata: Dict = {}
-        self.recorded_episodes: List[Dict] = []
 
         # If we pass a dir that contains a list of trajectories, we will use the target positions from these trajectories to test the agent
         self.val_trajectory_dir = val_trajectory_dir
@@ -141,55 +133,6 @@ class BimanualTissueManipulationEnvVectorWorkspace(BaseVectorWorkspace):
                 self.hook_values["episode_is_successful"][trajectory_index] = caller_locals["successful_buffer"][env_index]
 
                 self.progress_bar.set_postfix(final_distance=mean_distance)
-
-        if self.trajectory_recording_dir is not None:
-            self.write_recorded_trajectories(caller_locals)
-
-    def write_recorded_trajectories(self, caller_locals: Dict) -> None:
-        """Write the episodes the envs recorded in this episode sequence, skipping envs that only filled up the last sequence."""
-        recordings = self.vector_env.call("get_recorded_trajectory")
-        young_moduli = self.vector_env.get_attr("young_modulus")
-        scene_kwargs = self.vector_env.get_attr("create_scene_kwargs")
-        self.trajectory_recording_dir.mkdir(parents=True, exist_ok=True)
-
-        env_index_offset = caller_locals["episode_sequence_index"] * self.num_parallel_envs
-        for env_index, trajectory in enumerate(recordings):
-            trajectory_index = env_index_offset + env_index
-            if trajectory_index >= caller_locals["num_trajectories"]:
-                continue
-
-            name = f"rollout_{len([path for path in self.trajectory_recording_dir.iterdir() if path.is_dir()]):05d}"
-            trajectory_dir = self.trajectory_recording_dir / name
-            trajectory_dir.mkdir()
-            for key, value in trajectory.items():
-                np.savez_compressed(trajectory_dir / f"{key}.npz", value)
-
-            p99 = trajectory["tissue_p99_strain"][1:, 0]
-            episode = {
-                "name": name,
-                "young_modulus": float(young_moduli[env_index]),
-                "trajectory_index": int(trajectory_index),
-                "target_source": self.val_trajectories[trajectory_index].name if self.val_trajectory_dir is not None else None,
-                "successful": bool(caller_locals["successful_buffer"][env_index]),
-                "num_steps": int(len(trajectory["time"]) - 1),
-                "final_distance": float(self.hook_values["final_distance_per_episode"][trajectory_index]),
-                # NaN if the simulation blew up
-                "peak_tissue_p99_strain": float(np.max(p99)) if np.all(np.isfinite(p99)) else float("nan"),
-                "peak_tissue_force": float(np.max(trajectory["force_on_tissue"])),
-            }
-            metadata = {
-                "frame_skip": self.env_config.frame_skip,
-                "time_step": self.env_config.time_step,
-                "observation_type": self.env_config.observation_type,
-                "scene_kwargs": dict(scene_kwargs[env_index] or {}),
-                "source": "policy_rollout",
-                **self.recording_metadata,
-                **episode,
-            }
-            with open(trajectory_dir / "metadata.json", "w") as file:
-                # The env adds config objects (e.g. image_shape as a ListConfig) to its create_scene_kwargs
-                json.dump(metadata, file, indent=2, default=lambda value: OmegaConf.to_container(value, resolve=True) if OmegaConf.is_config(value) else str(value))
-            self.recorded_episodes.append(episode)
 
     def test_agent(self, agent: BaseAgent, num_trajectories: int = 10) -> dict:
         # If num_trajectories is set to -1 and we have a val_trajectory_dir, we will test on all trajectories in this dir
