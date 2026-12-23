@@ -1,0 +1,40 @@
+--- a/scripts/estimator_confounder_rollouts.py
++++ b/scripts/estimator_confounder_rollouts.py
+@@ -12,6 +12,9 @@
+ Output: <out-dir>/<setting>/E<E>/rollout_XXXXX/ plus rollouts.csv and done.json per cell. Cells with a done.json are
+ skipped, so the script can be restarted after an interruption (a half-written cell is deleted and redone).
+ 
++Version C: pass --estimator-path (and --estimator-noise); the policy then observes the estimator's E. Other policies
++(e.g. the baseline without an E input) just take their own --config and --weights.
++
+ Example:
+     python scripts/estimator_confounder_rollouts.py \
+         --config outputs/2026-10-31_train_B_train_prodmp_transformer_mixed_E_input/.hydra/config.yaml \
+@@ -55,6 +58,8 @@
+     parser.add_argument("--settings", nargs="+", default=list(SETTINGS))
+     parser.add_argument("--num-parallel-envs", type=int, default=15)
+     parser.add_argument("--episodes-per-env", type=int, default=2)
++    parser.add_argument("--estimator-path", default=None, help="version C: the policy observes the estimated E (env_config.young_modulus_estimator_path) instead of the true E")
++    parser.add_argument("--estimator-noise", type=float, default=2.0, help="tracking noise the estimator sees (with --estimator-path)")
+     parser.add_argument("--seed", type=int, default=200, help="workspace seed of E index j is seed * 1000 + j + 1; differs from the evaluation (1-3) and collection (100, 101) seeds")
+     args = parser.parse_args()
+ 
+@@ -96,6 +101,9 @@
+             env_config.young_modulus_per_env = [float(young_modulus)] * args.num_parallel_envs
+             env_config.create_scene_kwargs = {**base_scene_kwargs, **scene_kwargs}
+             env_config.gripper_motion_scale = float(motion_scale)
++            if args.estimator_path is not None:
++                env_config.young_modulus_estimator_path = str(Path(args.estimator_path).resolve())
++                env_config.young_modulus_estimator_noise = float(args.estimator_noise)
+             run_cfg.workspace_config.seed = workspace_seed
+             workspace = hydra.utils.instantiate(run_cfg.workspace_config)
+ 
+@@ -106,7 +114,7 @@
+                     raise RuntimeError(f"Env created with {kwargs}, expected {expected}.")
+ 
+             workspace.trajectory_recording_dir = cell_dir
+-            workspace.recording_metadata = {"checkpoint": args.weights, "setting": setting, "scene_kwargs": scene_kwargs, "gripper_motion_scale": motion_scale, "young_modulus": young_modulus}
++            workspace.recording_metadata = {"checkpoint": args.weights, "estimator": args.estimator_path, "setting": setting, "scene_kwargs": scene_kwargs, "gripper_motion_scale": motion_scale, "young_modulus": young_modulus}
+             # test_agent always writes two videos to the hydra output dir, which does not exist outside a hydra run
+             workspace.log_video = lambda *args, **kwargs: None
+             torch.manual_seed(workspace_seed)
