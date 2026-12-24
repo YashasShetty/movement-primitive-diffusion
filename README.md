@@ -1,3 +1,155 @@
+# Tissue-stiffness work on MPD (branch `stiffness_nov8_glt_tests`)
+
+This branch extends Movement Primitive Diffusion with tissue-stiffness experiments in two SOFA tasks: grasp-lift-touch
+(GLT) and bimanual tissue manipulation (BTM). It holds the work up to 8 Nov 2026, plus GLT tests run in December 2026.
+The original MPD README follows below this section.
+
+**The questions studied:**
+- How does a policy trained at one gallbladder stiffness (Young's modulus E) cope with other stiffness values?
+- Does it help to train on a wide range of E (version A), or also to give the policy E as an input (version B)?
+- Can E be estimated online from the tissue tracking points and fed to B instead of the true value (version C)?
+- Does that estimator stay accurate when other scene properties change: attachment, organ size, Poisson ratio,
+  damping? And does it matter for the policy?
+
+Each step is documented in [`change_logs/`](change_logs/). There is one Markdown file per step, with the goal, the
+changed files, the exact commands, the results and how to revert. Steps that edited existing files also have a
+`.patch` file. **Read the change log before re-running a step.**
+
+## 1. Setup
+
+You need both repos, on matching branches, side by side:
+
+```bash
+mkdir RL_RAS && cd RL_RAS
+git clone -b stiffness_nov8_glt_tests --recurse-submodules git@github.com:YashasShetty/movement-primitive-diffusion.git
+git clone -b stiffness_nov8_glt_tests git@github.com:YashasShetty/sofa_env.git
+```
+
+The `sofa_env` branch adds the scene options and strain metrics that this work needs (see its README). The upstream
+`sofa_env` will not work.
+
+### 1.1 SOFA and sofa_env
+
+Install SOFA and `sofa_env` as described in the `sofa_env` README (option A, prebuilt SOFA binaries). The work was run
+with SOFA v24.06, installed at `sofa_env/SOFA`, on Ubuntu 22.04.
+
+### 1.2 The `mpd` conda environment
+
+```bash
+conda create -n mpd python=3.10 && conda activate mpd
+pip install -e ./dependencies/MP_PyTorch
+pip install -e .
+# sofa_env's runtime dependencies only. Do NOT pip install sofa_env into this env:
+# its setup.py pins versions that would downgrade packages mpd needs.
+pip install open3d numba numpy-stl inputs
+pip install pyglet==1.5.21   # sofa_env's renderer needs the pyglet 1.x API
+```
+
+Then, in every new terminal (adjust the path to where you cloned `sofa_env`):
+
+```bash
+conda activate mpd
+export SOFA_ROOT=$HOME/RL_RAS/sofa_env/SOFA
+export PYTHONPATH=$HOME/RL_RAS/sofa_env:$SOFA_ROOT/plugins/SofaPython3/lib/python3/site-packages
+export HYDRA_FULL_ERROR=1
+```
+
+`sofa_env` is found through `PYTHONPATH`, not installed. Background:
+[`change_logs/2026-10-17_sofa_env_in_mpd.md`](change_logs/2026-10-17_sofa_env_in_mpd.md). The `mpd` env has
+gymnasium 1.x, but `sofa_env` was written for 0.29. If a SOFA env fails in `reset`/`step`, suspect that gap first.
+
+**Smoke test.** This trains 1 epoch on GLT and runs 2 episodes in SOFA. It needs the GLT demos (section 2).
+
+```bash
+WANDB_MODE=disabled python scripts/train.py --config-name dummy +experiments/grasp_lift_touch=train_prodmp_transformer \
+  wandb.entity=dummy wandb.project=dummy wandb.mode=offline epochs=1 num_trajectories_in_env=2 \
+  workspace_config.num_parallel_envs=2 workspace_config.num_upload_successful_videos=0 workspace_config.num_upload_failed_videos=0
+```
+
+## 2. What is in git and what is not
+
+`data/`, `wandb/` and model checkpoints are git-ignored. The branch force-adds the `outputs/` folders, which hold the
+hydra configs of every run plus the results: CSVs, plots and the trained stiffness estimator.
+
+| Needed for | Item | In git? | How to get it |
+|---|---|---|---|
+| everything | expert demos: `data/grasp_lift_touch` (GLT, 5.5 GB), `data/bimanual_tissue_manipulation_train` and `_val` (BTM, 11 GB) | no | Download the [MPD training data](https://zenodo.org/doi/10.5281/zenodo.12625708) and place it so these folder names exist (the configs look them up under `data/`) |
+| GLT A/B training, and evaluating A/B | `data/grasp_lift_touch_rollouts/wide_150_15000_seed100` (rollouts of the baseline) and `data/grasp_lift_touch_demos_rollouts_v1` (the training set) | no | Steps G2–G3 in section 3 |
+| estimator training | `data/grasp_lift_touch_rollouts/B_last_wide_150_15000_seed101` | no | Step G5 |
+| all evaluations | policy checkpoints, about 59 MB each (table below) | no | Retrain (section 3), or ask the author for the files |
+| version C | `outputs/2026-11-04_stiffness_estimator/estimator.npz` | **yes** | — |
+| reading results | hydra configs, CSVs and plots in `outputs/` | **yes** | — |
+| re-running analysis scripts | raw rollouts in `data/grasp_lift_touch_rollouts/estimator_confounders_*` and `e_input_closed_loop` | no | Re-run the December steps (G7–G9) |
+
+The checkpoints used in the results. The paths are from the author's machine. A retrained model gets a new
+`wandb/offline-run-*` folder, so substitute yours in the commands.
+
+| Policy | Hydra config (in git) | Checkpoint (not in git) |
+|---|---|---|
+| GLT baseline, trained at E 1500 | `outputs/2026-10-17/14-50-35/.hydra/config.yaml` | `wandb/offline-run-20261017_145215-qw2keiph/files/best_model.pth` (epoch 2700) |
+| GLT A: wide E range, no E input | `outputs/2026-10-31_train_A_train_prodmp_transformer_mixed_E/.hydra/config.yaml` | `wandb/offline-run-20261031_203546-x0bi9j89/files/best_model.pth` (epoch 500) |
+| GLT B: wide E range, observes log E | `outputs/2026-10-31_train_B_train_prodmp_transformer_mixed_E_input/.hydra/config.yaml` | `wandb/offline-run-20261031_071013-tdrvm7wh/files/model_last_epoch.pth` (epoch 600, "B last") |
+| BTM baseline (springs) | `outputs/2026-11-05_train_BTM_baseline_prodmp_transformer/.hydra/config.yaml` | `wandb/offline-run-20261105_082823-6ptwb81q/files/best_model.pth` |
+| BTM baseline (FEM tissue, DART demos) | `outputs/2026-11-08_train_BTM_fem_dart_baseline_prodmp_transformer/.hydra/config.yaml` | `wandb/offline-run-20261108_040108-epatkmtc/files/best_model.pth` |
+
+**Evaluation also needs the training data.** The evaluation scripts load a run's hydra config and call
+`setup_train` once. This recomputes the observation and action scaler values from the training set, because they are
+not stored in the config. So evaluating A or B needs `data/grasp_lift_touch_demos_rollouts_v1`, and the GLT baseline
+needs `data/grasp_lift_touch`.
+
+## 3. Running the GLT work, step by step
+
+Version C is not a separately trained model. It is B last, with its E input replaced by the estimator's running
+estimate. **Safe success** means success with peak p99 gallbladder edge strain ≤ 2.32.
+
+| Step | What | Command | Change log |
+|---|---|---|---|
+| G0 | Train the GLT baseline (default E 1500) | `python scripts/train.py --config-name dummy +experiments/grasp_lift_touch=train_prodmp_transformer wandb.entity=dummy wandb.project=dummy wandb.mode=offline` | — |
+| G1 | Evaluate a frozen policy across E | `python scripts/stiffness_sweep.py config=<run>/.hydra/config.yaml weights=<ckpt> "young_moduli=[375,750,1500,3000,6000]"` | [10-26](change_logs/2026-10-26_stiffness_sweep.md), [10-29](change_logs/2026-10-29_strain_metric.md) |
+| G2 | Record baseline rollouts at log-uniform E | `python scripts/collect_rollouts.py config=outputs/2026-10-17/14-50-35/.hydra/config.yaml weights=<baseline ckpt> trajectory_dir=data/grasp_lift_touch_rollouts/wide_150_15000_seed100 "young_modulus_range=[150,15000]" num_rounds=20 num_parallel_envs=15 episodes_per_env=2 seed=100` | [10-30](change_logs/2026-10-30_rollout_recorder.md) |
+| G3 | Build the mixed-E training set (demos + safe successful rollouts) | `python scripts/build_conditioned_dataset.py --demo-dir data/grasp_lift_touch --rollout-dirs data/grasp_lift_touch_rollouts/wide_150_15000_seed100 --out-dir data/grasp_lift_touch_demos_rollouts_v1` | [10-31](change_logs/2026-10-31_train_mixed_E.md) |
+| G4 | Train A and B (about 13 h each) | `python scripts/train.py --config-name dummy +experiments/grasp_lift_touch=train_prodmp_transformer_mixed_E_input wandb.entity=dummy wandb.project=dummy wandb.mode=offline hydra.run.dir=outputs/<name>`. For A, use `train_prodmp_transformer_mixed_E` | [10-31](change_logs/2026-10-31_train_mixed_E.md) |
+| G5 | Rollouts of B last, then train the estimator (about 5 min on GPU) | `collect_rollouts.py` as in G2 with B last, `seed=101`. Then `python scripts/train_stiffness_estimator.py --rollout-dirs <G2 dir> <B-last dir> --out-dir outputs/<name>` | [11-03](change_logs/2026-11-03_estimator_feasibility.md), [11-04](change_logs/2026-11-04_stiffness_estimator.md) |
+| G6 | Version C sweep | `stiffness_sweep.py` with B last, plus `+to_change.workspace_config.env_config.young_modulus_estimator_path=$PWD/outputs/2026-11-04_stiffness_estimator/estimator.npz +to_change.workspace_config.env_config.young_modulus_estimator_noise=2.0` | [11-04](change_logs/2026-11-04_stiffness_estimator.md) |
+| G7 | Estimator under one-at-a-time scene changes: open-loop replay, then B on 12 settings × 3 E | `bash logs/run_glt_estimator_confounders_step0.sh`, `bash logs/run_glt_estimator_confounders_step1.sh`, then `python scripts/estimator_confounder_analysis.py --rollout-dir data/grasp_lift_touch_rollouts/estimator_confounders_B_last --out-dir outputs/2026-12-16_glt_estimator_confounders/step1` | [12-16](change_logs/2026-12-16_glt_estimator_confounders.md) |
+| G8 | Same grid with version C and the baseline in closed loop | `bash logs/run_glt_confounders_C_baseline.sh`, then `python scripts/estimator_confounder_C_baseline_analysis.py` | [12-22](change_logs/2026-12-22_glt_confounders_C_baseline.md) |
+| G9 | A vs B tests: E input swapped on recorded states (1), closed-loop A vs B (2), B with a wrong E input (3) | Test 1: `python scripts/e_input_swap.py --config <B config> --weights <B last> --rollout-dirs data/grasp_lift_touch_rollouts/estimator_confounders_B_last/default/E{375,1500,6000} --out-dir outputs/2026-12-21_glt_e_input_swap`, then `python scripts/plot_e_input_swap.py --dir outputs/2026-12-21_glt_e_input_swap`. Tests 2–3: `bash logs/run_glt_e_input_tests23.sh`, then `python scripts/e_input_closed_loop_analysis.py` and `python scripts/plot_e_input_all_dims.py` | [12-21](change_logs/2026-12-21_glt_e_input_swap.md), [12-22](change_logs/2026-12-22_glt_e_input_closed_loop.md) |
+
+To compare sweeps, use `scripts/plot_model_comparison.py --model NAME=DIR ...` (example in the 10-31 change log). The
+BTM steps (11-05 to 11-08: stiffness sweep, heavy tissue, FEM tissue, scripted expert demos) are in their change logs,
+with commands.
+
+**The launchers in `logs/*.sh` have the author's absolute paths** (`/home/yashas/...`, `~/miniconda3`). Edit the
+`cd`, `SOFA_ROOT` and `PYTHONPATH` lines before running them. Each launcher's run log sits next to it in `logs/`.
+
+## 4. Practical notes
+
+- **Memory.** Each process that loads a policy takes about 1.9 GB of RAM. An evaluation with 15 parallel SOFA envs
+  peaked at about 10 GB. On a 16 GB machine, run trainings and sweeps one after the other.
+- **Long runs.** A 30-episode cell (15 envs × 2 episodes) takes 6–20 min. The G8 run (72 cells, C and baseline) took
+  21 h. Run long jobs so they survive a closed terminal, for example `systemd-run --user` or `tmux`. The
+  December scripts are resumable: cells with a `done.json` are skipped.
+- **CPU heat.** SOFA keeps all cores busy. On a laptop, check the CPU temperature during long runs.
+- **Use at least 2 parallel envs.** With `num_parallel_envs=1` the action array loses its batch dimension and the
+  agent fails with `Actions should be of shape (B, T, N)`.
+- **Absolute estimator path.** Pass the estimator path as an absolute path, because hydra changes the working
+  directory.
+- **Seeds must not be 0.** The workspace treats `seed=0` as "no seed".
+- **Hardware used:** a laptop with a GTX 1660 Ti (6 GB) and 16 GB RAM. Training times above are for that machine.
+
+## 5. Main results
+
+| Finding | Where |
+|---|---|
+| The baseline trained at E 1500 drops to 40–50% success at E ≥ 6000 | [10-26](change_logs/2026-10-26_stiffness_sweep.md), [10-31](change_logs/2026-10-31_train_mixed_E.md) |
+| Training on a wide E range helps (A); observing E helps more (B last: mean safe success 76% vs 63% for the baseline, over E 100–20000) | [10-31](change_logs/2026-10-31_train_mixed_E.md) |
+| The estimator is within ×1.1 of true E by the first TOUCH step; version C matches B's success, but over-strains soft tissue slightly more | [11-04](change_logs/2026-11-04_stiffness_estimator.md) |
+| Attachment and organ-size changes fool the estimator (from 10% to 20× the true E), yet version C's safe success matches B's (66% vs 63% over 36 cells), and the size of the estimate error doesn't predict C's loss | [12-16](change_logs/2026-12-16_glt_estimator_confounders.md), [12-22](change_logs/2026-12-22_glt_confounders_C_baseline.md) |
+| B relies on its E input mostly at stiff E: a wrong input matters at true E 6000 and barely at 375–1500 | [12-21](change_logs/2026-12-21_glt_e_input_swap.md), [12-22](change_logs/2026-12-22_glt_e_input_closed_loop.md) |
+| BTM: with the default light tissue, stiffness doesn't change the policy's behaviour; a heavy or FEM tissue does | [11-05](change_logs/2026-11-05_btm_stiffness.md), [11-06](change_logs/2026-11-06_btm_mass.md), [11-07](change_logs/2026-11-07_btm_fem.md) |
+
+---
+
 # Movement Primitive Diffusion
 Movement Primitive Diffusion (MPD) is a diffusion-based imitation learning method for high-quality robotic motion generation
 that focuses on gentle manipulation of deformable objects. [Project Page](https://scheiklp.github.io/movement-primitive-diffusion)
